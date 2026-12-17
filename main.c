@@ -5,7 +5,7 @@
 #include "include/board.h"
 #include "include/piece.h"
 #include "include/game_logic.h"
-#include "renderer.h"
+#include "include/renderer.h"
 
 void change_piece(Board* board){
 
@@ -51,6 +51,7 @@ int main(){
     init_pair(1, COLOR_CYAN, COLOR_CYAN);
 
     Board board = {0};
+
     WINDOW* window = make_board(&board);
 
     timeout(50);
@@ -81,7 +82,7 @@ int main(){
         long long current_time = get_time_ms();
 
         if (current_time - last_fall >= curr_fall_time) {
-            fall(&board);
+            fall(window, &board);
             last_fall = current_time;
         }
 

@@ -2,12 +2,14 @@
 #define GAME_LOGIC_H
 
 #include "board.h"
+#include <ncurses.h>
 
-void convert_piece(Board*);
+void convert_piece(WINDOW*, Board*);
 bool can_fall(Board*);
 bool can_right(Board*);
 bool can_left(Board*);
-void fall(Board*);
+void fall(WINDOW*, Board*);
+void delete_rows(WINDOW*, Board*);
 
 
 #endif

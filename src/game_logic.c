@@ -1,12 +1,13 @@
 #include "../include/board.h"
 #include "../include/piece.h"
 #include "../include/renderer.h"
+#include "../include/game_logic.h"
 
 //0 - empty
 //1 - falling
 //2 - stopped
 
-void convert_piece(Board* board){
+void convert_piece(WINDOW* window, Board* board){
 
     for(int i = 0; i < BOARD_LOGICAL_ROWS; i++){
         for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
@@ -15,6 +16,7 @@ void convert_piece(Board* board){
             }
         }
     }
+    delete_rows(window, board);
 }
 
 bool can_fall(Board* board){
@@ -67,10 +69,10 @@ bool can_left(Board* board){
     return true;
 }
 
-void fall(Board* board){
+void fall(WINDOW* window, Board* board){
 
     if(!can_fall(board)){
-        convert_piece(board);
+        convert_piece(window, board);
         return;
     }
 
@@ -86,21 +88,21 @@ void fall(Board* board){
     }    
 }
 
-void move_down(Board* board, int row){
+void move_down(WINDOW* window, Board* board, int row){
 
-    for(int i = row; i >= 0; i--){
+    for(int i = row; i > 0; i--){
         for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
-            board->cells[i+1][j] = board->cells[i][j];
-            board->cells[i][j] = 0;
+            board->cells[i][j] = board->cells[i-1][j];
         }
     }
 
     for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
         board->cells[0][j] = 0;
     }
+    redraw_window(window, board);
 }
 
-void delete_rows(Board* board){
+void delete_rows(WINDOW* window, Board* board){
 
     for(int i = BOARD_LOGICAL_ROWS - 1; i >= 0; i--){
 
@@ -117,6 +119,9 @@ void delete_rows(Board* board){
         for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
             board->cells[i][j] = 0;
         } 
-
+        redraw_window(window, board);
+        napms(100);
+        move_down(window, board, i);
+        i++;
     }
 }
