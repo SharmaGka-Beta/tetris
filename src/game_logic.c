@@ -84,3 +84,38 @@ void fall(Board* board){
         }
     }    
 }
+
+void move_down(Board* board, int row){
+
+    for(int i = row; i >= 0; i--){
+        for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
+            board->cells[i+1][j] = board->cells[i][j];
+            board->cells[i][j] = 0;
+        }
+    }
+
+    for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
+        board->cells[0][j] = 0;
+    }
+}
+
+void delete_rows(Board* board){
+
+    for(int i = BOARD_LOGICAL_ROWS - 1; i >= 0; i--){
+
+        int delete_row = 1;
+        for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
+            if(board->cells[i][j] != 2){
+                delete_row = 0;
+                break;
+            }
+        }
+        if(!delete_row){
+            continue;
+        }
+        for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
+            board->cells[i][j] = 0;
+        } 
+
+    }
+}
