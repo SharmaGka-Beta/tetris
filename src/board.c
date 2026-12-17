@@ -1,12 +1,18 @@
 #include <ncurses.h>
 #include "../include/constants.h"
+#include "../include/board.h"
 
-void draw_cell(WINDOW* window, int logical_row, int logical_col){
+void draw_cell(WINDOW* window, int logical_row, int logical_col, int cell_state){
 
     int terminal_row = logical_row * TERMINAL_ROWS_PER_LOGICAL + 1;
     int terminal_col = logical_col * TERMINAL_COLS_PER_LOGICAL + 1;
 
-    mvwprintw(window, terminal_row, terminal_col, "x"); //temporary variable
+    if(cell_state == 0){
+        mvwprintw(window, terminal_row, terminal_col, "0"); //temporary variable
+    }
+    else if(cell_state == 1){
+        mvwprintw(window, terminal_row, terminal_col, "1"); //temporary variable
+    }
 }
 
 WINDOW* draw_board_window(){
@@ -30,20 +36,22 @@ WINDOW* draw_board_window(){
     return window;
 }
 
-void draw_board_cells(WINDOW* window){
+void draw_board_cells(WINDOW* window, Board* board){
 
     for(int logical_row = 0; logical_row < BOARD_LOGICAL_ROWS; logical_row++){
         for(int logical_col = 0; logical_col < BOARD_LOGICAL_COLS; logical_col++){
-            draw_cell(window, logical_row, logical_col);
+            draw_cell(window, logical_row, logical_col, board->cells[logical_row][logical_col]);
         }
     }
     wrefresh(window);
 }
 
-WINDOW* draw_board(){
+WINDOW* make_board(){
+
+    Board board1 = {0};
 
     WINDOW* window = draw_board_window();
-    draw_board_cells(window);
+    draw_board_cells(window, &board1);
 
     return window;
 }
