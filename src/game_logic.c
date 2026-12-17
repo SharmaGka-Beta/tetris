@@ -84,6 +84,10 @@ void fall(WINDOW* window, Board* board){
             }
             board->cells[i+1][j] = 1;
             board->cells[i][j] = 0;
+
+            board->colors[i+1][j] = board->colors[i][j];
+            board->colors[i][j] = 0;
+
         }
     }    
 }
@@ -93,11 +97,13 @@ void move_down(WINDOW* window, Board* board, int row){
     for(int i = row; i > 0; i--){
         for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
             board->cells[i][j] = board->cells[i-1][j];
+            board->colors[i][j] = board->colors[i-1][j];
         }
     }
 
     for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
         board->cells[0][j] = 0;
+        board->colors[0][j] = 0;
     }
     redraw_window(window, board);
 }
@@ -118,6 +124,7 @@ void delete_rows(WINDOW* window, Board* board){
         }
         for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
             board->cells[i][j] = 0;
+            board->colors[i][j] = 0;
         } 
         redraw_window(window, board);
         napms(100);

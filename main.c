@@ -22,11 +22,12 @@ void change_piece(Board* board){
     for(int i = 0; i < 4; i++){
         for(int j = 0; j < 4; j++){
             board->cells[i+1][j+2] = piece.shape[i][j];
+            board->colors[i+1][j+2] = piece.color;
         }
     }
 }
 
-long long get_time_ms(void) {
+long long get_time_ms() {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
 
@@ -34,6 +35,15 @@ long long get_time_ms(void) {
          + ts.tv_nsec / 1000000;
 }
 
+void initialize_colors(){
+    init_pair(1, COLOR_MAGENTA, COLOR_MAGENTA);
+    init_pair(2, COLOR_CYAN, COLOR_CYAN);
+    init_pair(3, COLOR_YELLOW, COLOR_YELLOW);
+    init_pair(4, COLOR_BLUE, COLOR_BLUE);
+    init_pair(5, COLOR_RED, COLOR_RED);
+    init_pair(6, COLOR_GREEN, COLOR_GREEN);
+    init_pair(7, COLOR_WHITE, COLOR_WHITE);
+}
 
 int main(){
 
@@ -48,7 +58,7 @@ int main(){
     start_color();
     use_default_colors();
 
-    init_pair(1, COLOR_CYAN, COLOR_CYAN);
+    initialize_colors();
 
     Board board = {0};
 

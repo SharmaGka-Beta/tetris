@@ -2,7 +2,7 @@
 #include "../include/constants.h"
 #include "../include/board.h"
 
-void draw_cell(WINDOW* window, int logical_row, int logical_col, int cell_state){
+void draw_cell(WINDOW* window, int logical_row, int logical_col, int cell_state, int color){
 
     if(cell_state == 0){
         return;
@@ -12,13 +12,13 @@ void draw_cell(WINDOW* window, int logical_row, int logical_col, int cell_state)
     int terminal_col = logical_col * TERMINAL_COLS_PER_LOGICAL + 1;
 
 
-    wattron(window, COLOR_PAIR(1));
+    wattron(window, COLOR_PAIR(color));
 
     for (int i = 0; i < TERMINAL_ROWS_PER_LOGICAL; i++) {
         mvwprintw(window, terminal_row + i, terminal_col, "%*s", TERMINAL_COLS_PER_LOGICAL, "");
     }
 
-    wattroff(window, COLOR_PAIR(1));
+    wattroff(window, COLOR_PAIR(color));
 }
 
 
@@ -47,7 +47,7 @@ void draw_board_cells(WINDOW* window, Board* board){
 
     for(int logical_row = 0; logical_row < BOARD_LOGICAL_ROWS; logical_row++){
         for(int logical_col = 0; logical_col < BOARD_LOGICAL_COLS; logical_col++){
-            draw_cell(window, logical_row, logical_col, board->cells[logical_row][logical_col]);
+            draw_cell(window, logical_row, logical_col, board->cells[logical_row][logical_col], board->colors[logical_row][logical_col]);
         }
     }
     wrefresh(window);

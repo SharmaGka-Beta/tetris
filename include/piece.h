@@ -17,8 +17,6 @@ typedef enum{
 
 typedef struct{
     int shape[PIECE_SIZE][PIECE_SIZE];
-    int row;
-    int col;
     int color;
 } Piece;
 

@@ -58,30 +58,37 @@ void init_piece(Piece* piece, PieceType type){
     switch (type){
         case PIECE_T:
             memcpy(piece -> shape, T_SHAPE, sizeof(piece->shape));
+            piece->color = PIECE_T + 1;
             break;
 
         case PIECE_I:
             memcpy(piece -> shape, I_SHAPE, sizeof(piece->shape));
+            piece->color = PIECE_I + 1;
             break;
 
         case PIECE_O:
             memcpy(piece -> shape, O_SHAPE, sizeof(piece->shape));
+            piece->color = PIECE_O + 1;
             break;
 
         case PIECE_J:
             memcpy(piece -> shape, J_SHAPE, sizeof(piece->shape));
+            piece->color = PIECE_J + 1;
             break;
 
         case PIECE_Z:
             memcpy(piece -> shape, Z_SHAPE, sizeof(piece->shape));
+            piece->color = PIECE_Z + 1;
             break;
 
         case PIECE_S:
             memcpy(piece -> shape, S_SHAPE, sizeof(piece->shape));
+            piece->color = PIECE_S + 1;
             break;
 
         case PIECE_L:
             memcpy(piece -> shape, L_SHAPE, sizeof(piece->shape));
+            piece->color = PIECE_L + 1;
             break;
     }
 }
@@ -115,6 +122,9 @@ void move_left(Board* board){
             }
             board->cells[i][j-1] = 1;
             board->cells[i][j] = 0;
+
+            board->colors[i][j-1] = board->colors[i][j];
+            board->colors[i][j] = 0;
         }
     }
 }
@@ -132,6 +142,9 @@ void move_right(Board* board){
             }
             board->cells[i][j+1] = 1;
             board->cells[i][j] = 0;
+
+            board->colors[i][j+1] = board->colors[i][j];
+            board->colors[i][j] = 0;
         }
     }
 }
