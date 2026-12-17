@@ -2,6 +2,7 @@
 #define PIECE_H
 
 #include "constants.h"
+#include "board.h"
 
 typedef enum{
     PIECE_T,
@@ -24,5 +25,7 @@ typedef struct{
 void rotate_piece(Piece*);
 void init_piece(Piece*, PieceType);
 Piece generate_piece();
+void move_left(Board*);
+void move_right(Board*);
 
 #endif

@@ -33,6 +33,39 @@ bool can_fall(Board* board){
     return true;
 }
 
+bool can_right(Board* board){
+
+    for (int i = 0; i < BOARD_LOGICAL_ROWS; i++) {
+        for (int j = 0; j < BOARD_LOGICAL_COLS; j++) {
+
+            if (board->cells[i][j] != 1){
+                continue;
+            }
+
+            if (j == BOARD_LOGICAL_COLS - 1 || board->cells[i][j + 1] == 2){
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool can_left(Board* board){
+    for (int i = 0; i < BOARD_LOGICAL_ROWS; i++) {
+        for (int j = 0; j < BOARD_LOGICAL_COLS; j++) {
+
+            if (board->cells[i][j] != 1){
+                continue;
+            }
+
+            if (j == 0 || board->cells[i][j - 1] == 2){
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 void fall(Board* board){
 
     if(!can_fall(board)){

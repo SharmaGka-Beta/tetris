@@ -5,6 +5,8 @@
 
 void convert_piece(Board*);
 bool can_fall(Board*);
+bool can_right(Board*);
+bool can_left(Board*);
 void fall(Board*);
 
 

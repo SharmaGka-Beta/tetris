@@ -48,6 +48,7 @@ int main(){
     cbreak();
     noecho();
     curs_set(0);
+    keypad(stdscr, TRUE);
 
     start_color();
     use_default_colors();
@@ -63,17 +64,23 @@ int main(){
 
     long long last_fall = get_time_ms();
 
-    int curr_fall_time = INITIAL_FALLING_TIME;
+    long long curr_fall_time = INITIAL_FALLING_TIME;
 
     while(running){
 
         int ch = getch();
-        
+
         if(ch == 'q'){
             running = 0;
         }
         else if(ch == 'c'){
             change_piece(&board);
+        }
+        else if(ch == KEY_LEFT){
+            move_left(&board);
+        }
+        else if(ch == KEY_RIGHT){
+            move_right(&board);
         }
 
         long long current_time = get_time_ms();

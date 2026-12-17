@@ -1,5 +1,7 @@
 #include "../include/constants.h"
 #include "../include/piece.h"
+#include "../include/board.h"
+#include "../include/game_logic.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -98,4 +100,38 @@ Piece generate_piece(){
     }
 
     return piece;
+}
+
+void move_left(Board* board){
+
+    if(!can_left(board)){
+        return;
+    }
+    for(int i = 0; i < BOARD_LOGICAL_ROWS; i++){
+        for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
+
+            if(board->cells[i][j] != 1){
+                continue;
+            }
+            board->cells[i][j-1] = 1;
+            board->cells[i][j] = 0;
+        }
+    }
+}
+
+void move_right(Board* board){
+
+    if(!can_right(board)){
+        return;
+    }
+    for(int i = 0; i < BOARD_LOGICAL_ROWS; i++){
+        for(int j = BOARD_LOGICAL_COLS - 1; j >= 0; j--){
+
+            if(board->cells[i][j] != 1){
+                continue;
+            }
+            board->cells[i][j+1] = 1;
+            board->cells[i][j] = 0;
+        }
+    }
 }
