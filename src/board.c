@@ -40,8 +40,10 @@ void draw_board_cells(WINDOW* window){
     wrefresh(window);
 }
 
-void draw_board(){
+WINDOW* draw_board(){
 
     WINDOW* window = draw_board_window();
     draw_board_cells(window);
+
+    return window;
 }
