@@ -5,6 +5,7 @@
 #include "include/board.h"
 #include "include/piece.h"
 #include "include/game_logic.h"
+#include "renderer.h"
 
 void change_piece(Board* board){
 
@@ -33,12 +34,6 @@ long long get_time_ms(void) {
          + ts.tv_nsec / 1000000;
 }
 
-void redraw_window(WINDOW* window, Board* board){
-    werase(window);
-    box(window, 0, 0);
-    draw_board_cells(window, board);
-    wrefresh(window);
-}
 
 int main(){
 

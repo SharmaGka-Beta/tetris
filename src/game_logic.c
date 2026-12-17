@@ -1,5 +1,6 @@
 #include "../include/board.h"
 #include "../include/piece.h"
+#include "../include/renderer.h"
 
 //0 - empty
 //1 - falling
