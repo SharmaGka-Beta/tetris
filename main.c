@@ -1,8 +1,11 @@
 #include <ncurses.h>
+#include <time.h>
 
 #include "include/board.h"
 
 int main(){
+
+    srand(time(NULL));
 
     initscr();
     cbreak();
