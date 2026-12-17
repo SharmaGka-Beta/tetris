@@ -53,12 +53,11 @@ void draw_board_cells(WINDOW* window, Board* board){
     wrefresh(window);
 }
 
-WINDOW* make_board(){
+WINDOW* make_board(Board* board){
 
-    Board board1 = {0};
 
     WINDOW* window = draw_board_window();
-    draw_board_cells(window, &board1);
+    draw_board_cells(window, board);
 
     return window;
 }

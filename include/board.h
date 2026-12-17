@@ -11,6 +11,6 @@ typedef struct{
 void draw_cell(WINDOW*, int, int, int);
 WINDOW* draw_board_window();
 void draw_board_cells(WINDOW* window, Board*);
-WINDOW* make_board();
+WINDOW* make_board(Board*);
 
 #endif
