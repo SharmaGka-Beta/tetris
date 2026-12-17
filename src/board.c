@@ -15,6 +15,32 @@ void draw_cell(WINDOW* window, int logical_row, int logical_col, int cell_state)
     }
 }
 
+void draw_board_grid(WINDOW* window){
+
+    for(int row = 1; row < BOARD_LOGICAL_ROWS; row++){
+
+        int y = row*TERMINAL_ROWS_PER_LOGICAL + 1;
+        mvwhline(window, y, 1, ACS_HLINE, BOARD_LOGICAL_COLS*TERMINAL_COLS_PER_LOGICAL);
+    }
+
+    for (int col = 1; col < BOARD_LOGICAL_COLS; col++) {
+
+        int x = 1 + col * TERMINAL_COLS_PER_LOGICAL;
+        mvwvline(window, 1, x, ACS_VLINE, BOARD_LOGICAL_ROWS*TERMINAL_ROWS_PER_LOGICAL);
+    }
+
+    for (int row = 1; row < BOARD_LOGICAL_ROWS; row++) {
+        for (int col = 1; col < BOARD_LOGICAL_COLS; col++) {
+
+            int y = 1 + row * TERMINAL_ROWS_PER_LOGICAL;
+            int x = 1 + col * TERMINAL_COLS_PER_LOGICAL;
+
+            mvwaddch(window, y, x, ACS_PLUS);
+        }
+    }
+    wrefresh(window);
+}
+
 WINDOW* draw_board_window(){
 
     int total_rows, total_cols;
@@ -51,6 +77,7 @@ WINDOW* make_board(){
     Board board1 = {0};
 
     WINDOW* window = draw_board_window();
+    draw_board_grid(window);
     draw_board_cells(window, &board1);
 
     return window;
