@@ -10,6 +10,9 @@ bool can_right(Board*);
 bool can_left(Board*);
 void fall(WINDOW*, Board*);
 void delete_rows(WINDOW*, Board*);
+void normalize(Piece* piece);
+bool can_spawn(Board* board, Piece* piece);
+bool spawn_block(Board* board);
 
 
 #endif

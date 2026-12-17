@@ -7,25 +7,6 @@
 #include "include/game_logic.h"
 #include "include/renderer.h"
 
-void change_piece(Board* board){
-
-    Piece piece = generate_piece();
-
-    for(int i = 0; i < BOARD_LOGICAL_ROWS; i++){
-        for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
-            if(board->cells[i][j] == 1){
-                board->cells[i][j] = 0;
-            }
-        }
-    }
-
-    for(int i = 0; i < 4; i++){
-        for(int j = 0; j < 4; j++){
-            board->cells[i+1][j+2] = piece.shape[i][j];
-            board->colors[i+1][j+2] = piece.color;
-        }
-    }
-}
 
 long long get_time_ms() {
     struct timespec ts;
@@ -71,6 +52,7 @@ int main(){
     long long last_fall = get_time_ms();
 
     long long curr_fall_time = INITIAL_FALLING_TIME;
+    bool new_piece = true;
 
     while(running){
 
@@ -78,9 +60,6 @@ int main(){
 
         if(ch == 'q'){
             running = 0;
-        }
-        else if(ch == 'c'){
-            change_piece(&board);
         }
         else if(ch == KEY_LEFT){
             move_left(&board);
@@ -91,8 +70,24 @@ int main(){
 
         long long current_time = get_time_ms();
 
-        if (current_time - last_fall >= curr_fall_time) {
-            fall(window, &board);
+        if (current_time - last_fall >= curr_fall_time){
+
+            if(new_piece){
+                if(!spawn_block(&board)){
+                    running = 0;
+                }
+                else{
+                    new_piece = false;
+                }
+            }
+            else if(!can_fall(&board)){
+                convert_piece(window, &board);
+                new_piece = true;
+            }
+            else{
+                fall(window, &board);
+            }
+
             last_fall = current_time;
         }
 

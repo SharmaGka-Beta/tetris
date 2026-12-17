@@ -3,6 +3,8 @@
 #include "../include/renderer.h"
 #include "../include/game_logic.h"
 
+#include <string.h>
+
 //0 - empty
 //1 - falling
 //2 - stopped
@@ -131,4 +133,80 @@ void delete_rows(WINDOW* window, Board* board){
         move_down(window, board, i);
         i++;
     }
+}
+
+void normalize(Piece* piece){
+
+    int temp1[PIECE_SIZE][PIECE_SIZE] = {0};
+
+    int curr = 0;
+
+    for(int i = 0; i < PIECE_SIZE; i++){
+        for(int j = 0; j < PIECE_SIZE; j++){
+            if(piece -> shape[i][j] == 1){
+                memcpy(temp1[curr], piece -> shape[i], sizeof(temp1[curr]));
+                curr++;
+                break;
+            } 
+        }
+    }
+    int temp[PIECE_SIZE][PIECE_SIZE] = {0};
+
+    curr = 0;
+
+    for(int i = 0; i < PIECE_SIZE; i++){
+        for(int j = 0; j < PIECE_SIZE; j++){
+            if(temp1[j][i] == 1){
+
+                for(int a = 0; a < PIECE_SIZE; a++){
+                    temp[a][curr] = temp1[a][i];
+                }
+                curr++;
+                break;
+            } 
+        }
+    }
+
+    memcpy(piece->shape, temp, sizeof(piece->shape));
+}
+
+bool can_spawn(Board* board, Piece* piece){
+    for(int i = 0; i < PIECE_SIZE; i++){
+        for(int j = 0; j < PIECE_SIZE; j++){
+
+            if(piece->shape[i][j] == 0){
+                continue;
+            }
+
+            if(board->cells[i][j+3] == 2){
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool spawn_block(Board* board){
+
+    Piece piece = generate_piece();
+
+    normalize(&piece);
+
+    if(!can_spawn(board, &piece)){
+        return false;
+    }
+
+    for(int i = 0; i < PIECE_SIZE; i++){
+        for(int j = 0; j < PIECE_SIZE; j++){
+
+            if(piece.shape[i][j] == 0){
+                continue;
+            }
+            board->cells[i][j+3] = piece.shape[i][j];
+            board->colors[i][j+3] = piece.color;
+            
+        }
+    }
+    return true;
+
 }
