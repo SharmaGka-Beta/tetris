@@ -10,5 +10,6 @@
 #define PIECE_SIZE 4
 
 #define INITIAL_FALLING_TIME 250
+#define FAST_FALLING_TIME 10
 
 #endif

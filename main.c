@@ -35,6 +35,7 @@ int main(){
     noecho();
     curs_set(0);
     keypad(stdscr, TRUE);
+    nodelay(stdscr, TRUE);
 
     start_color();
     use_default_colors();
@@ -52,6 +53,7 @@ int main(){
     long long last_fall = get_time_ms();
 
     long long curr_fall_time = INITIAL_FALLING_TIME;
+    long long fall_time = curr_fall_time;
     bool new_piece = true;
 
     while(running){
@@ -74,9 +76,16 @@ int main(){
             rotate_right(&board);
         }
 
+        if (ch == KEY_DOWN) {
+            fall_time = FAST_FALLING_TIME;
+        } 
+        else{
+            fall_time = curr_fall_time;
+        }
+
         long long current_time = get_time_ms();
 
-        if (current_time - last_fall >= curr_fall_time){
+        if (current_time - last_fall >= fall_time){
 
             if(new_piece){
                 if(!spawn_block(&board)){
