@@ -1,6 +1,7 @@
 #include <ncurses.h>
 #include <time.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "include/board.h"
 #include "include/piece.h"
@@ -32,18 +33,18 @@ int get_base_points(int lines){
         return 0;
     }
     if(lines == 1){
-        return 40;
+        return BASE_SCORE_1;
     }
     if(lines == 2){
-        return 100;
+        return BASE_SCORE_2;
     }
     if(lines == 3){
-        return 300;
+        return BASE_SCORE_3;
     }
     if(lines == 4){
-        return 1200;
+        return BASE_SCORE_4;
     }
-    return 5000;
+    return BASE_SCORE_MORE;
 }
 
 void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
@@ -61,6 +62,10 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
     int score = 0;
     int combo = 0;
 
+    int game_over = 0;
+
+    redraw_sidewindow(side_window, score, level, combo, game_over);
+
     while(running){
 
         int ch = getch();
@@ -68,20 +73,37 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
         if(ch == 'q'){
             running = 0;
         }
-        else if(ch == KEY_LEFT){
-            move_left(&board);
+        else if(!game_over && ch == KEY_LEFT){
+            move_left(board);
         }
-        else if(ch == KEY_RIGHT){
-            move_right(&board);
+        else if(!game_over && ch == KEY_RIGHT){
+            move_right(board);
         }
-        else if(ch == 'a'){
-            rotate_left(&board);
+        else if(!game_over && ch == 'a'){
+            rotate_left(board);
         }
-        else if(ch == 'd'){
-            rotate_right(&board);
+        else if(!game_over && ch == 'd'){
+            rotate_right(board);
+        }
+        else if(game_over && ch == 'r'){
+            memset(board, 0, sizeof(*board));
+
+            curr_fall_time = INITIAL_FALLING_TIME;
+            fall_time = curr_fall_time;
+            last_fall = get_time_ms();
+
+            new_piece = true;
+
+            level = 1;
+            cleared_lines = 0;
+            score = 0;
+            combo = 0;
+            game_over = 0;
+
+            redraw_sidewindow(side_window, score, level, combo, game_over);
         }
 
-        if (ch == KEY_DOWN) {
+        if (!game_over && ch == KEY_DOWN) {
             fall_time = FAST_FALLING_TIME;
         } 
         else{
@@ -90,43 +112,49 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
 
         long long current_time = get_time_ms();
 
-        if (current_time - last_fall >= fall_time){
+        if (!game_over && current_time - last_fall >= fall_time){
 
             if(new_piece){
-                if(!spawn_block(&board)){
-                    running = 0;
+                if(!spawn_block(board)){
+                    game_over = 1;
+                    redraw_sidewindow(side_window, score, level, combo, game_over);
+
                 }
                 else{
                     new_piece = false;
                 }
             }
-            else if(!can_fall(&board)){
-                int deleted_rows = convert_piece(window, &board);
+            else if(!can_fall(board)){
+                int deleted_rows = convert_piece(window, board);
                 if(deleted_rows > 0){
 
                     cleared_lines += deleted_rows;
-                    if(cleared_lines >= 10){
+                    while(cleared_lines >= LINES_FOR_LEVEL_UP){
                         level++;
+                        if(level%LEVELS_PER_SPEEDUP == 0 && curr_fall_time > 100){
+                            curr_fall_time *= FALL_TIME_REDUCTION_FACTOR;
+                        }
                         cleared_lines -= 10;
                     }
 
-                    score += get_base_points(deleted_rows)*(level+1);
-                    score += combo*(level+1)*50;
+                    score += get_base_points(deleted_rows)*(level);
+                    score += combo*(level)*COMBO_POINTS_SCALING_FACTOR;
                     combo += 1;
                 }
                 else{
                     combo = 0;
                 }
+                redraw_sidewindow(side_window, score, level, combo, game_over);
                 new_piece = true;
             }
             else{
-                fall(window, &board);
+                fall(window, board);
             }
 
             last_fall = current_time;
         }
 
-        redraw_window(window, &board);
+        redraw_window(window, board);
     }
 }
 
@@ -151,8 +179,12 @@ int main(){
     WINDOW* window = make_board(&board);
 
     int win_row, win_col;
+    int win_start_row, win_start_col;
+
     getmaxyx(window, win_row, win_col);
-    WINDOW* side_window = newwin(win_row, win_col, 0, 0);
+    getbegyx(window, win_start_row, win_start_col);
+
+    WINDOW* side_window = newwin(win_row, win_col, win_start_row, win_start_col - win_col);
     box(side_window, 0, 0);
 
     timeout(50);
@@ -160,6 +192,7 @@ int main(){
     game_loop(window, &board, side_window);
 
     delwin(window);
+    delwin(side_window);
     endwin();
 
     return 0;
