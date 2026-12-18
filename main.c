@@ -26,27 +26,27 @@ void initialize_colors(){
     init_pair(7, COLOR_WHITE, COLOR_WHITE);
 }
 
-int main(){
+int get_base_points(int lines){
 
-    srand(time(NULL));
+    if(lines == 0){
+        return 0;
+    }
+    if(lines == 1){
+        return 40;
+    }
+    if(lines == 2){
+        return 100;
+    }
+    if(lines == 3){
+        return 300;
+    }
+    if(lines == 4){
+        return 1200;
+    }
+    return 5000;
+}
 
-    initscr();
-    cbreak();
-    noecho();
-    curs_set(0);
-    keypad(stdscr, TRUE);
-    nodelay(stdscr, TRUE);
-
-    start_color();
-    use_default_colors();
-
-    initialize_colors();
-
-    Board board = {0};
-
-    WINDOW* window = make_board(&board);
-
-    timeout(50);
+void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
 
     int running = 1;
 
@@ -55,6 +55,11 @@ int main(){
     long long curr_fall_time = INITIAL_FALLING_TIME;
     long long fall_time = curr_fall_time;
     bool new_piece = true;
+
+    int level = 1;
+    int cleared_lines = 0;
+    int score = 0;
+    int combo = 0;
 
     while(running){
 
@@ -96,7 +101,22 @@ int main(){
                 }
             }
             else if(!can_fall(&board)){
-                convert_piece(window, &board);
+                int deleted_rows = convert_piece(window, &board);
+                if(deleted_rows > 0){
+
+                    cleared_lines += deleted_rows;
+                    if(cleared_lines >= 10){
+                        level++;
+                        cleared_lines -= 10;
+                    }
+
+                    score += get_base_points(deleted_rows)*(level+1);
+                    score += combo*(level+1)*50;
+                    combo += 1;
+                }
+                else{
+                    combo = 0;
+                }
                 new_piece = true;
             }
             else{
@@ -108,6 +128,36 @@ int main(){
 
         redraw_window(window, &board);
     }
+}
+
+int main(){
+
+    srand(time(NULL));
+
+    initscr();
+    cbreak();
+    noecho();
+    curs_set(0);
+    keypad(stdscr, TRUE);
+    nodelay(stdscr, TRUE);
+
+    start_color();
+    use_default_colors();
+
+    initialize_colors();
+
+    Board board = {0};
+
+    WINDOW* window = make_board(&board);
+
+    int win_row, win_col;
+    getmaxyx(window, win_row, win_col);
+    WINDOW* side_window = newwin(win_row, win_col, 0, 0);
+    box(side_window, 0, 0);
+
+    timeout(50);
+
+    game_loop(window, &board, side_window);
 
     delwin(window);
     endwin();

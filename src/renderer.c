@@ -1,10 +1,58 @@
 #include <ncurses.h>
 
 #include "../include/board.h"
+#include <string.h>
 
 void redraw_window(WINDOW* window, Board* board){
     werase(window);
     box(window, 0, 0);
     draw_board_cells(window, board);
     wrefresh(window);
+}
+
+void mvwprintw_centered(WINDOW *window, int y, const char *text, ...){
+
+    char buf[256];
+    va_list args;
+    va_start(args, text);
+    int len = vsnprintf(buf, sizeof(buf), text, args);
+    va_end(args);
+
+    if (len < 0) return;
+    if (len >= (int)sizeof(buf)) len = (int)sizeof(buf) - 1;
+
+    int max_y, max_x;
+    getmaxyx(window, max_y, max_x);
+    if (y <= 0 || y >= max_y - 1 || max_x <= 2) return;
+
+    int inner_w = max_x - 2;
+    int x = 1 + (inner_w - len) / 2;
+    if (x < 1) x = 1;
+
+    mvwprintw(window, y, x, "%.*s", inner_w, buf);
+}
+
+void redraw_sidewindow(WINDOW* side_window, int score, int level, int combo, int game_over){
+    
+    int rows, cols;
+
+    getmaxyx(side_window, rows, cols);
+    werase(side_window);
+    box(side_window, 0, 0);
+
+    wattron(side_window, A_BOLD);
+
+    mvwprintw_centered(side_window, rows/2 - 1, "Score: %d", score);
+    mvwprintw_centered(side_window, rows/2, "Level: %d", level);
+    mvwprintw_centered(side_window, rows/2 + 1, "Combo: %d", combo);
+
+    mvwprintw_centered(side_window, rows - 2, "Press q to quit");
+    if(game_over){
+        mvwprintw_centered(side_window, rows - 3, "Press r to restart");
+    }
+
+    wattroff(side_window, A_BOLD);
+
+    wrefresh(side_window);
+
 }

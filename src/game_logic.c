@@ -9,7 +9,7 @@
 //1 - falling
 //2 - stopped
 
-void convert_piece(WINDOW* window, Board* board){
+int convert_piece(WINDOW* window, Board* board){
 
     for(int i = 0; i < BOARD_LOGICAL_ROWS; i++){
         for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
@@ -18,7 +18,7 @@ void convert_piece(WINDOW* window, Board* board){
             }
         }
     }
-    delete_rows(window, board);
+    return delete_rows(window, board);
 }
 
 bool can_fall(Board* board){
@@ -110,7 +110,9 @@ void move_down(WINDOW* window, Board* board, int row){
     redraw_window(window, board);
 }
 
-void delete_rows(WINDOW* window, Board* board){
+int delete_rows(WINDOW* window, Board* board){
+
+    int deleted_rows = 0;
 
     for(int i = BOARD_LOGICAL_ROWS - 1; i >= 0; i--){
 
@@ -124,6 +126,7 @@ void delete_rows(WINDOW* window, Board* board){
         if(!delete_row){
             continue;
         }
+        deleted_rows++;
         for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
             board->cells[i][j] = 0;
             board->colors[i][j] = 0;
@@ -133,6 +136,8 @@ void delete_rows(WINDOW* window, Board* board){
         move_down(window, board, i);
         i++;
     }
+
+    return deleted_rows;
 }
 
 void normalize(Piece* piece){
