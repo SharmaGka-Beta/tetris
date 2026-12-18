@@ -210,3 +210,136 @@ bool spawn_block(Board* board){
     return true;
 
 }
+
+bool get_bounds(Board* board, int* min_row, int* min_col, int* max_row, int* max_col){
+
+    *min_row = BOARD_LOGICAL_ROWS;
+    *min_col = BOARD_LOGICAL_COLS;
+    *max_row = -1;
+    *max_col = -1;
+
+    for(int i = BOARD_LOGICAL_ROWS - 1; i >= 0; i--){
+        for(int j = BOARD_LOGICAL_COLS - 1; j >= 0; j--){
+            if(board->cells[i][j] != 1){
+                continue;
+            }
+            if(i < *min_row){
+                *min_row = i;
+            }
+            if(j < *min_col){
+                *min_col = j;
+            }
+            if(i > *max_row){
+                *max_row = i;
+            }
+            if(j > *max_col){
+                *max_col = j;
+            }
+        }
+    }
+
+    if(*max_row == -1){
+        return false;
+    }
+    return true;
+}
+
+void build_rotated(Board* board, int min_row, int min_col, int h, int w, int dir, int rotated[w][h]){
+
+    memset(rotated, 0, sizeof(int) * w * h);
+
+    for (int i = 0; i < h; i++) {
+        for (int j = 0; j < w; j++) {
+            if (board->cells[min_row + i][min_col + j] != 1){
+                continue;
+            }   
+
+            if (dir == 1){  //left
+                rotated[w - 1 - j][i] = 1;
+            } 
+            else if(dir == 0){ //right
+                rotated[j][h - 1 - i] = 1;
+            }
+        }
+    }
+}
+
+bool can_rotate(Board* board, int dir){
+    int min_row, min_col, max_row, max_col;
+    if (!get_bounds(board, &min_row, &min_col, &max_row, &max_col)) {
+        return false;
+    }
+
+    int h = max_row - min_row + 1;
+    int w = max_col - min_col + 1;
+
+    int rotated[w][h];
+    build_rotated(board, min_row, min_col, h, w, dir, rotated);
+
+    for (int i = 0; i < w; i++) {
+        for (int j = 0; j < h; j++) {
+            if (!rotated[i][j]) continue;
+
+            int r = min_row + i;
+            int c = min_col + j;
+
+            if (r >= BOARD_LOGICAL_ROWS || c >= BOARD_LOGICAL_COLS)
+                return false;
+
+            int cell = board->cells[r][c];
+            if (cell != 0 && cell != 1)
+                return false;
+        }
+    }
+    return true;
+}
+
+void rotate(Board* board, int dir){
+
+    if (!can_rotate(board, dir)){
+        return;
+    }
+
+    int min_row, min_col, max_row, max_col;
+    get_bounds(board, &min_row, &min_col, &max_row, &max_col);
+
+    int h = max_row - min_row + 1;
+    int w = max_col - min_col + 1;
+
+    int rotated[w][h];
+    build_rotated(board, min_row, min_col, h, w, dir, rotated);
+
+    int piece_color = 0;
+
+    for (int i = min_row; i <= max_row; i++) {
+        for (int j = min_col; j <= max_col; j++) {
+            if (board->cells[i][j] == 1) {
+                board->cells[i][j] = 0;
+                piece_color = board->colors[i][j];
+                board->colors[i][j] = 0;
+            }
+        }
+    }
+
+    for (int i = 0; i < w; i++) {
+        for (int j = 0; j < h; j++) {
+            if (rotated[i][j]) {
+                board->cells[min_row + i][min_col + j] = 1;
+                board->colors[min_row + i][min_col + j] = piece_color;
+            }
+        }
+    }
+}
+
+bool can_rotate_left(Board* board){ 
+    return can_rotate(board, 1); 
+}
+bool can_rotate_right(Board* board){ 
+    return can_rotate(board, 0); 
+}
+void rotate_left(Board* board){ 
+    rotate(board, 1); 
+}
+void rotate_right(Board* board){
+    rotate(board, 0); 
+}

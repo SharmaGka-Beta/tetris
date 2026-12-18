@@ -67,6 +67,12 @@ int main(){
         else if(ch == KEY_RIGHT){
             move_right(&board);
         }
+        else if(ch == 'a'){
+            rotate_left(&board);
+        }
+        else if(ch == 'd'){
+            rotate_right(&board);
+        }
 
         long long current_time = get_time_ms();
 

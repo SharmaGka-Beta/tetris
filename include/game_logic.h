@@ -14,5 +14,10 @@ void normalize(Piece* piece);
 bool can_spawn(Board* board, Piece* piece);
 bool spawn_block(Board* board);
 
+bool can_rotate_left(Board*);
+bool can_rotate_right(Board*);
+void rotate_left(Board*);
+void rotate_right(Board*);
+
 
 #endif
