@@ -16,6 +16,17 @@ typedef enum{
 
 }Action;
 
+typedef enum{
+    PLAYER,
+    SPECTATOR
+}ClientRole;
+
+
+typedef struct{
+    int client_fd;
+    ClientRole role;
+}Client;
+
 void player(WINDOW* window, const Board* board_state, int sock_fd,
             WINDOW* side_window_own, const Player* self,
             WINDOW* side_window_other, const Player* other);

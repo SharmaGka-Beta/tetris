@@ -14,6 +14,7 @@
 #include "../include/game_logic.h"
 #include "../include/player.h"
 #include "../include/constants.h"
+#include "../include/server.h"
 
 int make_server_socket(){
 
@@ -51,7 +52,7 @@ int make_server_socket(){
 
 void* accept_client(void* args){
 
-    int server_fd = *((int*)args);
+    ServerState* server_fd = (ServerState*)args;
 
     while(true){
         int client_fd = accept(server_fd, NULL, NULL);

@@ -13,6 +13,7 @@
 #include "include/player.h"
 #include "include/menu.h"
 #include "include/server.h"
+#include "include/client.h"
 
 
 long long get_time_ms() {
@@ -214,6 +215,11 @@ int main(){
     }
     else if(menu_choice == MENU_HOST){
         int server_fd = make_server_socket();
+
+        ServerState server_state = {0};
+        server_state.server_fd = server_fd;
+        // server_state.clients = {};
+        server_state.client_count = 1;
 
         if(server_fd < 0){
             //error

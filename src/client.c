@@ -1,4 +1,7 @@
 #include <ncurses.h>
+#include <sys/socket.h>
+#include <arpa/inet.h>
+#include <unistd.h>
 
 #include "../include/board.h"
 #include "../include/renderer.h"
@@ -6,6 +9,32 @@
 #include "../include/client.h"
 #include "../include/connection.h"
 
+
+int connect_to_server(const char* ip_addr){
+
+    int client_fd = socket(AF_INET, SOCK_STREAM, 0);
+
+    if (client_fd < 0) {
+        return -1;
+    }
+
+    struct sockaddr_in server_addr = {0};
+
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_port = htons(PORT);
+
+    if (inet_pton(AF_INET, ip_addr, &server_addr.sin_addr) <= 0){
+        close(client_fd);
+        return -1;
+    }
+
+    if (connect(client_fd, (struct sockaddr*)&server_addr, sizeof(server_addr)) < 0){
+        close(client_fd);
+        return -1;
+    }
+
+    return client_fd;
+}
 
 void update_player(WINDOW* window, int server_fd, WINDOW* side_window_own, WINDOW* side_window_other){
 
