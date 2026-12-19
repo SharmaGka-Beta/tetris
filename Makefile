@@ -8,7 +8,8 @@ SRCS = main.c \
        src/board.c \
        src/game_logic.c \
        src/piece.c \
-       src/renderer.c
+       src/renderer.c \
+	   src/menu.c
 
 OBJS = $(SRCS:%.c=build/%.o)
 
