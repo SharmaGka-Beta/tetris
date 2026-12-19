@@ -17,9 +17,15 @@ typedef enum{
 }Action;
 
 typedef enum{
+    HOST,
     PLAYER,
     SPECTATOR
 }ClientRole;
+
+typedef enum{
+    HOST_CONNECTION,
+    PLAYER_CONNECTION
+}ConnectionType;
 
 
 typedef struct{
@@ -27,10 +33,8 @@ typedef struct{
     ClientRole role;
 }Client;
 
-void player(WINDOW* window, const Board* board_state, int sock_fd,
-            WINDOW* side_window_own, const Player* self,
-            WINDOW* side_window_other, const Player* other);
-
+void update_player(WINDOW* window, int server_fd, WINDOW* side_window_own, WINDOW* side_window_other);
+int connect_to_server(const char* ip_addr);
             
 
 #endif

@@ -52,10 +52,19 @@ int make_server_socket(){
 
 void* accept_client(void* args){
 
-    ServerState* server_fd = (ServerState*)args;
+    ServerState* server_state = (ServerState*)args;
+
+    int server_fd = server_state -> server_fd;
 
     while(true){
+        
         int client_fd = accept(server_fd, NULL, NULL);
+
+        if(server_state -> client_count >= MAX_USERS){
+            close(client_fd);
+            continue;
+        }
+
         
         if (client_fd < 0) {
             if (errno == EINTR){
@@ -65,7 +74,47 @@ void* accept_client(void* args){
             break;
         }
 
-        //do something with client
+        ConnectionType connection;
+        int result = receive_all(client_fd, &connection, sizeof(connection));
+
+        if(result <= 0){
+            close(client_fd);
+            continue;
+        }
+
+        Client client;
+        client.client_fd = client_fd;
+
+        switch (connection){
+
+            case HOST_CONNECTION:
+
+                if(server_state -> host_connected){
+                    close(client_fd);
+                    continue;
+                }
+                client.role = HOST;
+                server_state -> host_connected = true;
+                break;
+            
+            case PLAYER_CONNECTION:
+                if(server_state -> player2_connected){
+                    client.role = SPECTATOR;
+                }
+                else{
+                    client.role = PLAYER;
+                    server_state -> player2_connected = true;
+                }
+                break;
+
+            default:
+                close(client_fd);
+                continue;
+
+        }
+
+        (server_state -> clients)[server_state -> client_count] = client; 
+        (server_state -> client_count)++;
     }
 
     return NULL;

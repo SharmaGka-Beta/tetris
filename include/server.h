@@ -10,8 +10,11 @@ void* accept_client(void*);
 typedef struct{
 
     int server_fd;
-    Client clients[MAX_USERS - 2];
+    Client clients[MAX_USERS];
     int client_count;
+
+    bool host_connected;
+    bool player2_connected;
     
 }ServerState;
 

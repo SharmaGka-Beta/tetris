@@ -27,4 +27,6 @@
 
 #define MAX_USERS 12
 
+#define SELF_IP "127.0.0.1"
+
 #endif

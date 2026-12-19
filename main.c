@@ -14,6 +14,7 @@
 #include "include/menu.h"
 #include "include/server.h"
 #include "include/client.h"
+#include "include/connection.h"
 
 
 long long get_time_ms() {
@@ -216,23 +217,37 @@ int main(){
     else if(menu_choice == MENU_HOST){
         int server_fd = make_server_socket();
 
+        if(server_fd == -1){
+            //error
+        }
+
         ServerState server_state = {0};
         server_state.server_fd = server_fd;
-        // server_state.clients = {};
-        server_state.client_count = 1;
 
         if(server_fd < 0){
             //error
         }
-        int result = pthread_create(&client_listener_thread, NULL, accept_client, &server_fd);
+        int result = pthread_create(&client_listener_thread, NULL, accept_client, &server_state);
 
+        if(result != 0){
+            //error
+        }
 
-        if(result != 1){
+        int client_owned_client_fd = connect_to_server(SELF_IP);
+        if(client_owned_client_fd == -1){
+            //error
+        }
+        ConnectionType connection = HOST_CONNECTION;
+
+        int connection_result = send_all(client_owned_client_fd, &connection, sizeof(connection));
+
+        if(connection_result != 1){
             //error
         }
 
         pthread_join(client_listener_thread, NULL);
         close(server_fd);
+        close(client_owned_client_fd);
 
     }
     else if(menu_choice == MENU_JOIN){
