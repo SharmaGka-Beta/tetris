@@ -43,7 +43,7 @@ WINDOW* draw_board_window(){
     return window;
 }
 
-void draw_board_cells(WINDOW* window, Board* board){
+void draw_board_cells(WINDOW* window, const Board* board){
 
     for(int logical_row = 0; logical_row < BOARD_LOGICAL_ROWS; logical_row++){
         for(int logical_col = 0; logical_col < BOARD_LOGICAL_COLS; logical_col++){

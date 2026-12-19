@@ -4,8 +4,9 @@
 #include <ncurses.h>
 
 #include "../include/board.h"
+#include "../include/player.h"
 
-void redraw_window(WINDOW* window, Board* board);
-void redraw_sidewindow(WINDOW*, int, int, int, int);
+void redraw_window(WINDOW* window, const Board* );
+void redraw_sidewindow(WINDOW*, const Player*);
 
 #endif

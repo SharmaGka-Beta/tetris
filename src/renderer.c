@@ -1,9 +1,10 @@
 #include <ncurses.h>
 
 #include "../include/board.h"
+#include "../include/player.h"
 #include <string.h>
 
-void redraw_window(WINDOW* window, Board* board){
+void redraw_window(WINDOW* window, const Board* board){
     werase(window);
     box(window, 0, 0);
     draw_board_cells(window, board);
@@ -32,7 +33,7 @@ void mvwprintw_centered(WINDOW *window, int y, const char *text, ...){
     mvwprintw(window, y, x, "%.*s", inner_w, buf);
 }
 
-void redraw_sidewindow(WINDOW* side_window, int score, int level, int combo, int game_over){
+void redraw_sidewindow(WINDOW* side_window, const Player* player){
     
     int rows, cols;
 
@@ -42,15 +43,15 @@ void redraw_sidewindow(WINDOW* side_window, int score, int level, int combo, int
 
     wattron(side_window, A_BOLD);
 
-    mvwprintw_centered(side_window, rows/2 - 1, "Score: %d", score);
-    mvwprintw_centered(side_window, rows/2, "Level: %d", level);
-    mvwprintw_centered(side_window, rows/2 + 1, "Combo: %d", combo);
+    mvwprintw_centered(side_window, rows/2 - 1, "Score: %d", player->score);
+    mvwprintw_centered(side_window, rows/2, "Level: %d", player->level);
+    mvwprintw_centered(side_window, rows/2 + 1, "Combo: %d", player->combo);
     mvwprintw_centered(side_window, rows - 2, "Press q to quit");
 
-    if(game_over == -1){
+    if(player->game_over == -1){
         mvwprintw_centered(side_window, rows - 3, "Press s to start");
     }
-    else if(game_over){
+    else if(player->game_over == 1){
         mvwprintw_centered(side_window, rows - 4, "GAME OVER!");
         mvwprintw_centered(side_window, rows - 3, "Press r to restart");
     }
