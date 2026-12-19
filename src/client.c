@@ -4,9 +4,10 @@
 #include "../include/renderer.h"
 #include "../include/player.h"
 #include "../include/client.h"
+#include "../include/connection.h"
 
 
-void player(WINDOW* window, const Board* board_state, int sock_fd,
+void player(WINDOW* window, const Board* board_state, int socket_fd,
             WINDOW* side_window_own, const Player* self,
             WINDOW* side_window_other, const Player* other){
 
@@ -41,6 +42,6 @@ void player(WINDOW* window, const Board* board_state, int sock_fd,
         default:
             return;
     }
+    send_all(socket_fd, &action, sizeof(action));
 
-    send(sock_fd, &action, sizeof(action), 0);
 }
