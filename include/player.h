@@ -1,6 +1,8 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include "board.h"
+
 typedef struct{
 
     int score;
@@ -9,5 +11,13 @@ typedef struct{
     int game_over;
 
 }Player;
+
+typedef struct{
+    
+    Board board;
+    Player self;
+    Player other;
+
+}PlayerGameState;
 
 #endif

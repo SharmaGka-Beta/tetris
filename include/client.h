@@ -1,8 +1,11 @@
 #ifndef CLIENT_H
 #define CLIENT_H
 
-typedef enum{
+#include <ncurses.h>
+#include "board.h"
+#include "player.h"
 
+typedef enum{
     MOVE_LEFT,
     MOVE_RIGHT,
     ROTATE_LEFT,

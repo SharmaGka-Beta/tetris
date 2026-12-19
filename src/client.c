@@ -7,9 +7,20 @@
 #include "../include/connection.h"
 
 
-void player(WINDOW* window, const Board* board_state, int socket_fd,
-            WINDOW* side_window_own, const Player* self,
-            WINDOW* side_window_other, const Player* other){
+void update_player(WINDOW* window, int server_fd, WINDOW* side_window_own, WINDOW* side_window_other){
+
+    PlayerGameState state;
+
+    int received = receive_all(server_fd, &state, sizeof(state));
+
+    if (received != 1) {
+        //error
+        return;
+    }
+
+    const Board* board_state = &state.board;
+    const Player* self = &state.self;
+    const Player* other = &state.other;
 
     redraw_window(window, board_state);
     redraw_sidewindow(side_window_own, self);
@@ -23,7 +34,7 @@ void player(WINDOW* window, const Board* board_state, int socket_fd,
 
         case 'q':
             action = QUIT;
-            break;
+            break; //
         case 'r':
             action = READY;
             break;
@@ -42,6 +53,11 @@ void player(WINDOW* window, const Board* board_state, int socket_fd,
         default:
             return;
     }
-    send_all(socket_fd, &action, sizeof(action));
+    send_all(server_fd, &action, sizeof(action));
+
+    if (send_all(server_fd, &action, sizeof(action)) == -1) {
+        // error
+        return;
+    }
 
 }

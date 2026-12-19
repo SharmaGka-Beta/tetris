@@ -25,7 +25,7 @@ int send_all(int socket_fd, const void* data, size_t length){
     return 1;
 }
 
-int recieve_all(int socket_fd, void* buffer, size_t length){
+int receive_all(int socket_fd, void* buffer, size_t length){
 
     char *ptr = buffer;
     size_t total_received = 0;

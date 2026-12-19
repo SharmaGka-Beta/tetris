@@ -2,41 +2,45 @@
 
 #include "../include/client.h"
 #include "../include/connection.h"
+#include "../include/board.h"
+#include "../include/piece.h"
+#include "../include/game_logic.h"
+#include "../include/player.h"
 
 
-void handle_player(int client_fd){
+void handle_player_action(int client_fd, Board* board, Player* self, Player* other){
 
     Action action;
 
     while(1){
 
-        ssize_t recieved = recieve_all(client_fd, &action, sizeof(action));
+        int received = receive_all(client_fd, &action, sizeof(action));
 
-        if (recieved == 0) {
+        if (received == 0) {
             //player disconnected
             break;
         }
 
-        if (recieved == -1) {
+        if (received == -1) {
             //other error
             break;
         }
 
         switch (action) {
             case MOVE_LEFT:
-                //call move left
+                move_left(board);
                 break;
 
             case MOVE_RIGHT:
-                //call move right
+                move_right(board);
                 break;
 
             case ROTATE_LEFT:
-                //call rotate left
+                rotate_left(board);
                 break;
 
             case ROTATE_RIGHT:
-                //call rotate right
+                rotate_right(board);
                 break;
 
             case QUIT:
@@ -49,6 +53,14 @@ void handle_player(int client_fd){
 
             default:
                 break;
+        }
+        PlayerGameState snapshot;
+        snapshot.board = *board;
+        snapshot.self = *self;
+        snapshot.other = *other;
+
+        if(send_all(client_fd, &snapshot, sizeof(snapshot)) == -1){
+            //error
         }
     }
 }
