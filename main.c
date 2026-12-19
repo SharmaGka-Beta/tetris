@@ -197,6 +197,7 @@ int main(){
     Dimensions dim = get_window_dimensions(total_rows, total_cols);
 
     WINDOW* menu_window = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start);
+    keypad(menu_window, TRUE);
 
     MenuChoice menu_choice = process_initial_menu(menu_window);
 

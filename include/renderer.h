@@ -9,6 +9,6 @@
 void redraw_window(WINDOW*, const Board* );
 void redraw_sidewindow(WINDOW*, const Player*);
 
-void render_initial_menu(WINDOW*);
+void render_initial_menu(WINDOW*, int selected);
 
 #endif

@@ -7,7 +7,8 @@ typedef enum{
 
     MENU_HOST,
     MENU_JOIN,
-    MENU_QUIT
+    MENU_QUIT,
+    OPTION_COUNT
 
 }MenuChoice;
 

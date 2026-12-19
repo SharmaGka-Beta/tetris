@@ -6,19 +6,33 @@
 
 MenuChoice process_initial_menu(WINDOW* window){
 
-    render_initial_menu(window);
-
+    
+    int selected = 0;
+    
     while(true){
-
+        
+        render_initial_menu(window, selected);
         int ch = wgetch(window);
         
         switch(ch){
-            case '1':
-                return MENU_HOST;
-            case '2':
-                return MENU_JOIN;
-            case '3':
-                return MENU_QUIT;
+
+            case KEY_UP:
+                selected--;
+                if(selected < 0){
+                    selected = OPTION_COUNT - 1;
+                }
+                break;
+
+            case KEY_DOWN:
+                selected++;
+                if(selected >= OPTION_COUNT){
+                    selected = 0;
+                }
+                break;
+
+            case '\n':
+            case KEY_ENTER:
+                return (MenuChoice)selected;
             default:
                 break;
         }

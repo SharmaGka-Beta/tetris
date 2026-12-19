@@ -2,6 +2,7 @@
 
 #include "../include/board.h"
 #include "../include/player.h"
+#include "../include/menu.h"
 #include <string.h>
 
 void redraw_window(WINDOW* window, const Board* board){
@@ -63,21 +64,35 @@ void redraw_sidewindow(WINDOW* side_window, const Player* player){
 
 }
 
-void render_initial_menu(WINDOW* window){
+void render_initial_menu(WINDOW* window, int selected){
 
     werase(window);
     box(window, 0, 0);
 
     int middle_row = getmaxy(window)/2;
 
+    const char* options[] = {
+        "Host Game",
+        "Join Game",
+        "Quit"
+    };
+
     wattron(window, A_BOLD);
-    
+
     mvwprintw_centered(window, middle_row/2, "TETRIS MULTIPLAYER");
+    
+    for (int i = 0; i < OPTION_COUNT; i++){
 
-    mvwprintw_centered(window, middle_row-1, "1. Host Game");
-    mvwprintw_centered(window, middle_row, "2. Join Game");
-    mvwprintw_centered(window, middle_row+1, "3. Quit");
+        int row = middle_row - 1 + i;
 
+        if (i == selected)
+            wattron(window, A_REVERSE);
+
+        mvwprintw_centered(window, row, options[i]);
+
+        if (i == selected)
+            wattroff(window, A_REVERSE);
+    }
     wattroff(window, A_BOLD);
 
     wrefresh(window);
