@@ -62,7 +62,7 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
     int score = 0;
     int combo = 0;
 
-    int game_over = 0;
+    int game_over = -1;
 
     redraw_sidewindow(side_window, score, level, combo, game_over);
 
@@ -100,6 +100,10 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
             combo = 0;
             game_over = 0;
 
+            redraw_sidewindow(side_window, score, level, combo, game_over);
+        }
+        else if(ch == 's'){
+            game_over = 0;
             redraw_sidewindow(side_window, score, level, combo, game_over);
         }
 

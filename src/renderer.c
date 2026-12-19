@@ -47,7 +47,10 @@ void redraw_sidewindow(WINDOW* side_window, int score, int level, int combo, int
     mvwprintw_centered(side_window, rows/2 + 1, "Combo: %d", combo);
     mvwprintw_centered(side_window, rows - 2, "Press q to quit");
 
-    if(game_over){
+    if(game_over == -1){
+        mvwprintw_centered(side_window, rows - 3, "Press s to start");
+    }
+    else if(game_over){
         mvwprintw_centered(side_window, rows - 4, "GAME OVER!");
         mvwprintw_centered(side_window, rows - 3, "Press r to restart");
     }
