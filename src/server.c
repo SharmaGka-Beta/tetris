@@ -3,6 +3,9 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/types.h>
+#include <errno.h>
+
+#include <stdio.h>
 
 #include "../include/client.h"
 #include "../include/connection.h"
@@ -44,6 +47,27 @@ int make_server_socket(){
     }
 
     return server_fd;
+}
+
+void* accept_client(void* args){
+
+    int server_fd = *((int*)args);
+
+    while(true){
+        int client_fd = accept(server_fd, NULL, NULL);
+        
+        if (client_fd < 0) {
+            if (errno == EINTR){
+                continue;
+            }
+            
+            break;
+        }
+
+        //do something with client
+    }
+
+    return NULL;
 }
 
 void handle_player_action(int client_fd, Board* board, Player* self, Player* other){

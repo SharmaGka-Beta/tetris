@@ -2,6 +2,9 @@
 #include <time.h>
 #include <stdlib.h>
 #include <string.h>
+#include <pthread.h>
+#include <unistd.h>
+#include <stdio.h>
 
 #include "include/board.h"
 #include "include/piece.h"
@@ -9,6 +12,7 @@
 #include "include/renderer.h"
 #include "include/player.h"
 #include "include/menu.h"
+#include "include/server.h"
 
 
 long long get_time_ms() {
@@ -201,17 +205,34 @@ int main(){
 
     MenuChoice menu_choice = process_initial_menu(menu_window);
 
+    pthread_t client_listener_thread;
+
     if(menu_choice == MENU_QUIT){
         delwin(menu_window);
         endwin();
         return 0;
     }
     else if(menu_choice == MENU_HOST){
-        //hosting screen
+        int server_fd = make_server_socket();
+
+        if(server_fd < 0){
+            //error
+        }
+        int result = pthread_create(&client_listener_thread, NULL, accept_client, &server_fd);
+
+
+        if(result != 1){
+            //error
+        }
+
+        pthread_join(client_listener_thread, NULL);
+        close(server_fd);
+
     }
     else if(menu_choice == MENU_JOIN){
         //joining screen
     }
+
     delwin(menu_window);
     endwin();
     return 0;
