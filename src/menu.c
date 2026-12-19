@@ -1,20 +1,24 @@
-#include <ncurses.h>
-
 #include "../include/renderer.h"
+#include "../include/menu.h"
 
-void process_initial_menu(){
+
+MenuChoice process_initial_menu(){
 
     int ch = getch();
 
+    MenuChoice choice;
+
     switch(ch){
         case '1':
-            //hosting function
+            choice = MENU_HOST;
             break;
         case '2':
-            //joining function
+            choice = MENU_JOIN;
             break;
         case '3':
-            //quit
+            choice = MENU_QUIT;
             break;
     }
+
+    return choice;
 }

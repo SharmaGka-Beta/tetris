@@ -6,7 +6,9 @@
 #include "../include/board.h"
 #include "../include/player.h"
 
-void redraw_window(WINDOW* window, const Board* );
+void redraw_window(WINDOW*, const Board* );
 void redraw_sidewindow(WINDOW*, const Player*);
+
+void render_initial_menu(WINDOW*);
 
 #endif
