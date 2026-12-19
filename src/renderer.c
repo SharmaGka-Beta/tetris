@@ -62,3 +62,24 @@ void redraw_sidewindow(WINDOW* side_window, const Player* player){
     wrefresh(side_window);
 
 }
+
+void render_initial_menu(WINDOW* window){
+
+    werase(window);
+    box(window, 0, 0);
+
+    int middle_row = getmaxy(window)/2;
+
+    wattron(window, A_BOLD);
+    
+    mvwprintw_centered(window, middle_row/2, "TETRIS MULTIPLAYER");
+
+    mvwprintw_centered(window, middle_row-1, "1. Host Game");
+    mvwprintw_centered(window, middle_row, "2. Join Game");
+    mvwprintw_centered(window, middle_row+1, "3. Quit");
+
+    wattroff(window, A_BOLD);
+
+    wrefresh(window);
+
+}
