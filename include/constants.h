@@ -26,5 +26,6 @@
 
 #define LEVELS_PER_SPEEDUP 3
 
+#define PORT 3500
 
 #endif

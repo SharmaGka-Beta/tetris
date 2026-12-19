@@ -1,4 +1,8 @@
 #include <sys/socket.h>
+#include <arpa/inet.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/types.h>
 
 #include "../include/client.h"
 #include "../include/connection.h"
@@ -6,7 +10,41 @@
 #include "../include/piece.h"
 #include "../include/game_logic.h"
 #include "../include/player.h"
+#include "../include/constants.h"
 
+int make_server_socket(){
+
+    int server_fd = socket(AF_INET, SOCK_STREAM, 0);
+
+    if(server_fd < 0){
+        return -1;
+    }
+    struct sockaddr_in server_addr;
+
+    memset(&server_addr, 0, sizeof(server_addr));
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_addr.s_addr = INADDR_ANY;
+    server_addr.sin_port = htons(PORT);
+
+    int opt = 1;
+
+    if (setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0) {
+        close(server_fd);
+        return -1;
+    }
+
+    if (bind(server_fd, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
+        close(server_fd);
+        return -1;
+    }
+
+    if (listen(server_fd, 5) < 0){
+        close(server_fd);
+        return -1;
+    }
+
+    return server_fd;
+}
 
 void handle_player_action(int client_fd, Board* board, Player* self, Player* other){
 
