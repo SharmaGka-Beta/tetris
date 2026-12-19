@@ -1,12 +1,16 @@
+#include <ncurses.h>
+
 #include "../include/renderer.h"
 #include "../include/menu.h"
 
 
-MenuChoice process_initial_menu(){
+MenuChoice process_initial_menu(WINDOW* window){
+
+    render_initial_menu(window);
 
     while(true){
 
-        int ch = getch();
+        int ch = wgetch(window);
         
         switch(ch){
             case '1':

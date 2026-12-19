@@ -1,6 +1,8 @@
 #ifndef MENU_H
 #define MENU_H
 
+#include <ncurses.h>
+
 typedef enum{
 
     MENU_HOST,
@@ -9,6 +11,6 @@ typedef enum{
 
 }MenuChoice;
 
-MenuChoice process_initial_menu();
+MenuChoice process_initial_menu(WINDOW*);
 
 #endif

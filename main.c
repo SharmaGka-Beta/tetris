@@ -198,11 +198,11 @@ int main(){
 
     WINDOW* menu_window = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start);
 
-    render_initial_menu(menu_window);
-
-    MenuChoice menu_choice = process_initial_menu();
+    MenuChoice menu_choice = process_initial_menu(menu_window);
 
     if(menu_choice == MENU_QUIT){
+        delwin(menu_window);
+        endwin();
         return 0;
     }
     else if(menu_choice == MENU_HOST){
