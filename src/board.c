@@ -21,6 +21,24 @@ void draw_cell(WINDOW* window, int logical_row, int logical_col, int cell_state,
     wattroff(window, COLOR_PAIR(color));
 }
 
+Dimensions get_window_dimensions(int total_rows, int total_cols){
+
+    Dimensions dimensions;
+
+    int board_rows = BOARD_LOGICAL_ROWS*TERMINAL_ROWS_PER_LOGICAL + 2;
+    int board_cols = BOARD_LOGICAL_COLS*TERMINAL_COLS_PER_LOGICAL + 2;
+
+    int board_start_row = (total_rows - board_rows)/2;
+    int board_start_col = (total_cols - board_cols)/2;
+
+    dimensions.board_rows_count = board_rows;
+    dimensions.board_cols_count = board_cols;
+    dimensions.board_rows_start = board_start_row;
+    dimensions.board_cols_start = board_start_col;
+
+    return dimensions;
+}
+
 
 WINDOW* draw_board_window(){
 
@@ -28,13 +46,9 @@ WINDOW* draw_board_window(){
 
     getmaxyx(stdscr, total_rows, total_cols);
 
-    int board_rows = BOARD_LOGICAL_ROWS*TERMINAL_ROWS_PER_LOGICAL + 2;
-    int board_cols = BOARD_LOGICAL_COLS*TERMINAL_COLS_PER_LOGICAL + 2;
-
-    int board_start_row = (total_rows - board_rows)/2;
-    int board_start_col = (total_cols - board_cols)/2;
+    Dimensions dim = get_window_dimensions(total_rows, total_cols);
     
-    WINDOW* window = newwin(board_rows, board_cols, board_start_row, board_start_col);
+    WINDOW* window = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start);
     box(window, 0, 0);
 
     refresh();

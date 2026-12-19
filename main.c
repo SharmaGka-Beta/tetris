@@ -8,6 +8,7 @@
 #include "include/game_logic.h"
 #include "include/renderer.h"
 #include "include/player.h"
+#include "include/menu.h"
 
 
 long long get_time_ms() {
@@ -16,16 +17,6 @@ long long get_time_ms() {
 
     return (long long)ts.tv_sec * 1000
          + ts.tv_nsec / 1000000;
-}
-
-void initialize_colors(){
-    init_pair(1, COLOR_MAGENTA, COLOR_MAGENTA);
-    init_pair(2, COLOR_CYAN, COLOR_CYAN);
-    init_pair(3, COLOR_YELLOW, COLOR_YELLOW);
-    init_pair(4, COLOR_BLUE, COLOR_BLUE);
-    init_pair(5, COLOR_RED, COLOR_RED);
-    init_pair(6, COLOR_GREEN, COLOR_GREEN);
-    init_pair(7, COLOR_WHITE, COLOR_WHITE);
 }
 
 int get_base_points(int lines){
@@ -167,7 +158,19 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
     }
 }
 
-int main(){
+//
+
+void initialize_colors(){
+    init_pair(1, COLOR_MAGENTA, COLOR_MAGENTA);
+    init_pair(2, COLOR_CYAN, COLOR_CYAN);
+    init_pair(3, COLOR_YELLOW, COLOR_YELLOW);
+    init_pair(4, COLOR_BLUE, COLOR_BLUE);
+    init_pair(5, COLOR_RED, COLOR_RED);
+    init_pair(6, COLOR_GREEN, COLOR_GREEN);
+    init_pair(7, COLOR_WHITE, COLOR_WHITE);
+}
+
+void initialize(){
 
     srand(time(NULL));
 
@@ -182,27 +185,73 @@ int main(){
     use_default_colors();
 
     initialize_colors();
+}
 
-    Board board = {0};
+int main(){
+    
+    initialize();
 
-    WINDOW* window = make_board(&board);
+    int total_rows, total_cols;
+    getmaxyx(stdscr, total_rows, total_cols);
 
-    int win_row, win_col;
-    int win_start_row, win_start_col;
+    Dimensions dim = get_window_dimensions(total_rows, total_cols);
 
-    getmaxyx(window, win_row, win_col);
-    getbegyx(window, win_start_row, win_start_col);
+    WINDOW* menu_window = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start);
 
-    WINDOW* side_window = newwin(win_row, win_col, win_start_row, win_start_col - win_col);
-    box(side_window, 0, 0);
+    render_initial_menu(menu_window);
 
-    timeout(50);
+    MenuChoice menu_choice = process_initial_menu();
 
-    game_loop(window, &board, side_window);
-
-    delwin(window);
-    delwin(side_window);
+    if(menu_choice == MENU_QUIT){
+        return 0;
+    }
+    else if(menu_choice == MENU_HOST){
+        //hosting screen
+    }
+    else if(menu_choice == MENU_JOIN){
+        //joining screen
+    }
+    delwin(menu_window);
     endwin();
-
     return 0;
 }
+
+// int main(){
+
+//     srand(time(NULL));
+
+//     initscr();
+//     cbreak();
+//     noecho();
+//     curs_set(0);
+//     keypad(stdscr, TRUE);
+//     nodelay(stdscr, TRUE);
+
+//     start_color();
+//     use_default_colors();
+
+//     initialize_colors();
+
+//     Board board = {0};
+
+//     WINDOW* window = make_board(&board);
+
+//     int win_row, win_col;
+//     int win_start_row, win_start_col;
+
+//     getmaxyx(window, win_row, win_col);
+//     getbegyx(window, win_start_row, win_start_col);
+
+//     WINDOW* side_window = newwin(win_row, win_col, win_start_row, win_start_col - win_col);
+//     box(side_window, 0, 0);
+
+//     timeout(50);
+
+//     game_loop(window, &board, side_window);
+
+//     delwin(window);
+//     delwin(side_window);
+//     endwin();
+
+//     return 0;
+// }

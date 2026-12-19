@@ -4,21 +4,20 @@
 
 MenuChoice process_initial_menu(){
 
-    int ch = getch();
+    while(true){
 
-    MenuChoice choice;
-
-    switch(ch){
-        case '1':
-            choice = MENU_HOST;
-            break;
-        case '2':
-            choice = MENU_JOIN;
-            break;
-        case '3':
-            choice = MENU_QUIT;
-            break;
+        int ch = getch();
+        
+        switch(ch){
+            case '1':
+                return MENU_HOST;
+            case '2':
+                return MENU_JOIN;
+            case '3':
+                return MENU_QUIT;
+            default:
+                break;
+        }
     }
 
-    return choice;
 }
