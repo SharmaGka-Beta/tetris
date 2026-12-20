@@ -126,7 +126,14 @@ void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_
 
     int rows = getmaxy(side_window_other);
 
+    werase(side_window_other);
+    box(side_window_other, 0, 0);
+
+    wattron(side_window_other, A_BOLD);
     if((server_state->game_state).players[1].level == 0){
         mvwprintw_centered(side_window_other, rows/2, "Waiting for players...");
     }
+    wattroff(side_window_other, A_BOLD);
+    wrefresh(side_window_other);
+
 }
