@@ -35,7 +35,7 @@ void mvwprintw_centered(WINDOW *window, int y, const char *text, ...){
     mvwprintw(window, y, x, "%.*s", inner_w, buf);
 }
 
-void redraw_sidewindow(WINDOW* side_window, const Player* player){
+void redraw_sidewindow(WINDOW* side_window, const Player* player, int other){
     
     int rows, cols;
 
@@ -45,7 +45,7 @@ void redraw_sidewindow(WINDOW* side_window, const Player* player){
 
     wattron(side_window, A_BOLD);
 
-    mvwprintw_centered(side_window, 1, "Player 1");
+    mvwprintw_centered(side_window, 1, "Player %d", other+1);
 
     mvwprintw_centered(side_window, rows/2 - 1, "Score: %d", player->score);
     mvwprintw_centered(side_window, rows/2, "Level: %d", player->level);
@@ -53,7 +53,12 @@ void redraw_sidewindow(WINDOW* side_window, const Player* player){
     mvwprintw_centered(side_window, rows - 2, "Press q to quit");
 
     if(!player->ready){
-        mvwprintw_centered(side_window, rows - 3, "Press r when ready");
+        if(other){
+            mvwprintw_centered(side_window, rows - 3, "Waiting");
+        }
+        else{
+            mvwprintw_centered(side_window, rows - 3, "Press r when ready");
+        }
     }
     else{
         mvwprintw_centered(side_window, rows - 3, "Ready!");
@@ -121,7 +126,7 @@ void take_input(WINDOW* window, char* buffer, int max_size){
 }
 
 void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other, ServerState* server_state){
-    redraw_sidewindow(side_window_self, &((server_state -> game_state).players[0]));
+    redraw_sidewindow(side_window_self, &((server_state -> game_state).players[0]), 0);
     redraw_window(main_window, &(server_state -> game_state).boards[0]);
 
     int rows = getmaxy(side_window_other);
@@ -136,4 +141,11 @@ void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_
     wattroff(side_window_other, A_BOLD);
     wrefresh(side_window_other);
 
+}
+
+void render_main_game(ServerState* server, int idx_self, int idx_other, WINDOW* window_self, WINDOW* window_other, WINDOW* main_game){
+
+    redraw_sidewindow(window_self, &((server -> game_state).players[idx_self]), 0);
+    redraw_sidewindow(window_other, &((server -> game_state).players[idx_other]), 1);
+    redraw_window(main_game, &((server -> game_state).boards[idx_self]));
 }

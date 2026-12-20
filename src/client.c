@@ -52,8 +52,8 @@ void update_player(WINDOW* window, int server_fd, WINDOW* side_window_own, WINDO
     const Player* other = &state.other;
 
     redraw_window(window, board_state);
-    redraw_sidewindow(side_window_own, self);
-    redraw_sidewindow(side_window_other, other);
+    redraw_sidewindow(side_window_own, self, 0);
+    redraw_sidewindow(side_window_other, other, 1);
 
     int ch = getch();
 

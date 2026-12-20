@@ -8,11 +8,12 @@
 #include "../include/server.h"
 
 void redraw_window(WINDOW*, const Board* );
-void redraw_sidewindow(WINDOW*, const Player*);
+void redraw_sidewindow(WINDOW*, const Player*, int other);
 
 void render_initial_menu(WINDOW*, int selected);
 
 void take_input(WINDOW* window, char* buffer, int max_size);
 void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other, ServerState* server_state);
+void render_main_game(ServerState* server, int idx_self, int idx_other, WINDOW* window_self, WINDOW* window_other, WINDOW* main_game);
 
 #endif

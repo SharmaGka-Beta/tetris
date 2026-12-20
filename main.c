@@ -67,7 +67,7 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
     int cleared_lines = 0;
 
 
-    redraw_sidewindow(side_window, &player);
+    redraw_sidewindow(side_window, &player, 0);
 
     while(running){
 
@@ -103,11 +103,11 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
             player.combo = 0;
             player.game_over = 0;
 
-            redraw_sidewindow(side_window, &player);
+            redraw_sidewindow(side_window, &player, 0);
         }
         else if(ch == 's'){
             player.game_over = 0;
-            redraw_sidewindow(side_window, &player);
+            redraw_sidewindow(side_window, &player, 0);
         }
 
         if (!player.game_over && ch == KEY_DOWN) {
@@ -124,7 +124,7 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
             if(new_piece){
                 if(!spawn_block(board)){
                     player.game_over = 1;
-                    redraw_sidewindow(side_window, &player);
+                    redraw_sidewindow(side_window, &player, 0);
 
                 }
                 else{
@@ -151,7 +151,7 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
                 else{
                     player.combo = 0;
                 }
-                redraw_sidewindow(side_window, &player);
+                redraw_sidewindow(side_window, &player, 0);
                 new_piece = true;
             }
             else{
@@ -194,6 +194,16 @@ void initialize(){
     initialize_colors();
 }
 
+void run_game(ServerState* server, WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other){
+
+    if(server->host_connected && !server->player2_connected){
+        hosting_window(main_window, side_window_self, side_window_other, server);
+    }
+    else if(server->host_connected && server->player2_connected){
+        //render main game
+    }
+}
+
 int main(){
     
     initialize();
@@ -215,15 +225,22 @@ int main(){
 
     ServerState server_state = {0};
 
+    int client_owned_client_fd = -1;
+    ClientRole assigned_role = -1;
+
     if(menu_choice == MENU_QUIT){
         delwin(menu_window);
+        delwin(side_window_self);
+        delwin(side_window_other);
         endwin();
         return 0;
     }
+
+
     else if(menu_choice == MENU_HOST){
         int server_fd = make_server_socket();
 
-        if(server_fd < -1){
+        if(server_fd < 0){
             //error
         }
 
@@ -235,7 +252,7 @@ int main(){
             //error
         }
 
-        int client_owned_client_fd = connect_to_server(SELF_IP);
+        client_owned_client_fd = connect_to_server(SELF_IP);
         if(client_owned_client_fd == -1){
             //error
         }
@@ -246,12 +263,10 @@ int main(){
         if(connection_result != 1){
             //error
         }
-
-        hosting_window(menu_window, side_window_self, side_window_other, &server_state);
-
-        pthread_join(client_listener_thread, NULL);
-        close(server_fd);
-        close(client_owned_client_fd);
+        int handshake_result = receive_all(client_owned_client_fd, &assigned_role, sizeof(assigned_role));
+        if(handshake_result <= 0){
+            //error
+        }
 
     }
     else if(menu_choice == MENU_JOIN){
@@ -259,7 +274,7 @@ int main(){
 
         take_input(menu_window, ip_addr, INET_ADDRSTRLEN - 1);
 
-        int client_owned_client_fd = connect_to_server(ip_addr);
+        client_owned_client_fd = connect_to_server(ip_addr);
 
         if(client_owned_client_fd == -1){
             //error
@@ -271,9 +286,25 @@ int main(){
         if(connection_result != 1){
             //error
         }
+        int handshake_result = receive_all(client_owned_client_fd, &assigned_role, sizeof(assigned_role));
+        if(handshake_result <= 0){
+            //error
+        }
     }
 
+    //game loop
+
+    if(menu_choice == MENU_HOST){
+        pthread_join(client_listener_thread, NULL);
+        close(server_state.server_fd);
+    }
+    
+
+    close(client_owned_client_fd);
+
     delwin(menu_window);
+    delwin(side_window_self);
+    delwin(side_window_other);
     endwin();
     return 0;
 }
