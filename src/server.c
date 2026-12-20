@@ -95,6 +95,7 @@ void* accept_client(void* args){
                 }
                 client.role = HOST;
                 server_state -> host_connected = true;
+                initialize_player(&(server_state -> game_state), 0);
                 break;
             
             case PLAYER_CONNECTION:
@@ -102,8 +103,9 @@ void* accept_client(void* args){
                     client.role = SPECTATOR;
                 }
                 else{
-                    client.role = PLAYER;
+                    client.role = PLAYER2;
                     server_state -> player2_connected = true;
+                    initialize_player(&(server_state -> game_state), 1);
                 }
                 break;
 

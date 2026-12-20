@@ -3,6 +3,7 @@
 #include "../include/board.h"
 #include "../include/player.h"
 #include "../include/menu.h"
+#include "../include/server.h"
 #include <string.h>
 
 void redraw_window(WINDOW* window, const Board* board){
@@ -44,17 +45,21 @@ void redraw_sidewindow(WINDOW* side_window, const Player* player){
 
     wattron(side_window, A_BOLD);
 
+    mvwprintw_centered(side_window, 1, "Player 1");
+
     mvwprintw_centered(side_window, rows/2 - 1, "Score: %d", player->score);
     mvwprintw_centered(side_window, rows/2, "Level: %d", player->level);
     mvwprintw_centered(side_window, rows/2 + 1, "Combo: %d", player->combo);
     mvwprintw_centered(side_window, rows - 2, "Press q to quit");
 
-    if(player->game_over == -1){
-        mvwprintw_centered(side_window, rows - 3, "Press s to start");
+    if(!player->ready){
+        mvwprintw_centered(side_window, rows - 3, "Press r when ready");
     }
-    else if(player->game_over == 1){
+    else{
+        mvwprintw_centered(side_window, rows - 3, "Ready!");
+    }
+    if(player->game_over == 1){
         mvwprintw_centered(side_window, rows - 4, "GAME OVER!");
-        mvwprintw_centered(side_window, rows - 3, "Press r to restart");
     }
 
 
@@ -113,4 +118,15 @@ void take_input(WINDOW* window, char* buffer, int max_size){
 
     noecho();
     curs_set(0);
+}
+
+void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other, ServerState* server_state){
+    redraw_sidewindow(side_window_self, &((server_state -> game_state).players[0]));
+    redraw_window(main_window, &(server_state -> game_state).boards[0]);
+
+    int rows = getmaxy(side_window_other);
+
+    if((server_state->game_state).players[1].level == 0){
+        mvwprintw_centered(side_window_other, rows/2, "Waiting for players...");
+    }
 }

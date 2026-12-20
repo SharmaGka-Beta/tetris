@@ -2,7 +2,17 @@
 #define GAME_LOGIC_H
 
 #include "board.h"
+#include "player.h"
+#include "piece.h"
 #include <ncurses.h>
+
+typedef struct{
+
+    Board boards[2];
+    Player players[2];
+    bool game_started;
+
+} GameState;
 
 int convert_piece(WINDOW*, Board*);
 bool can_fall(Board*);
@@ -18,6 +28,6 @@ bool can_rotate_left(Board*);
 bool can_rotate_right(Board*);
 void rotate_left(Board*);
 void rotate_right(Board*);
-
+void initialize_player(GameState* game, int idx);
 
 #endif

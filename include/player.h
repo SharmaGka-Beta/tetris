@@ -9,6 +9,7 @@ typedef struct{
     int level;
     int combo;
     int game_over;
+    bool ready;
 
 }Player;
 

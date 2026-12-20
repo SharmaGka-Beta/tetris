@@ -210,6 +210,11 @@ int main(){
 
     pthread_t client_listener_thread;
 
+    WINDOW* side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start - dim.board_cols_count);
+    WINDOW* side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start + dim.board_cols_count);
+
+    ServerState server_state = {0};
+
     if(menu_choice == MENU_QUIT){
         delwin(menu_window);
         endwin();
@@ -218,16 +223,12 @@ int main(){
     else if(menu_choice == MENU_HOST){
         int server_fd = make_server_socket();
 
-        if(server_fd == -1){
+        if(server_fd < -1){
             //error
         }
 
-        ServerState server_state = {0};
         server_state.server_fd = server_fd;
 
-        if(server_fd < 0){
-            //error
-        }
         int result = pthread_create(&client_listener_thread, NULL, accept_client, &server_state);
 
         if(result != 0){
@@ -245,6 +246,8 @@ int main(){
         if(connection_result != 1){
             //error
         }
+
+        hosting_window(menu_window, side_window_self, side_window_other, &server_state);
 
         pthread_join(client_listener_thread, NULL);
         close(server_fd);
@@ -275,42 +278,3 @@ int main(){
     return 0;
 }
 
-// int main(){
-
-//     srand(time(NULL));
-
-//     initscr();
-//     cbreak();
-//     noecho();
-//     curs_set(0);
-//     keypad(stdscr, TRUE);
-//     nodelay(stdscr, TRUE);
-
-//     start_color();
-//     use_default_colors();
-
-//     initialize_colors();
-
-//     Board board = {0};
-
-//     WINDOW* window = make_board(&board);
-
-//     int win_row, win_col;
-//     int win_start_row, win_start_col;
-
-//     getmaxyx(window, win_row, win_col);
-//     getbegyx(window, win_start_row, win_start_col);
-
-//     WINDOW* side_window = newwin(win_row, win_col, win_start_row, win_start_col - win_col);
-//     box(side_window, 0, 0);
-
-//     timeout(50);
-
-//     game_loop(window, &board, side_window);
-
-//     delwin(window);
-//     delwin(side_window);
-//     endwin();
-
-//     return 0;
-// }

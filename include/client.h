@@ -18,7 +18,7 @@ typedef enum{
 
 typedef enum{
     HOST,
-    PLAYER,
+    PLAYER2,
     SPECTATOR
 }ClientRole;
 
