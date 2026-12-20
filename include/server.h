@@ -6,9 +6,6 @@
 #include "game_logic.h"
 #include "action_queue.h"
 
-int make_server_socket();
-void* accept_client(void*);
-void* server_side_loop(void* args);
 
 typedef struct{
 
@@ -19,14 +16,17 @@ typedef struct{
     bool host_connected;
     bool player2_connected;
 
-    bool host_ready;
-    bool player2_ready;
-
     GameState game_state;
 
     ActionQueue action_queue;
+
     
 }ServerState;
+
+int make_server_socket();
+void* accept_client(void*);
+void* server_side_loop(void* args);
+ServerState initialize_server_state();
 
 
 #endif

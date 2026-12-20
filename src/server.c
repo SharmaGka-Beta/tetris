@@ -17,6 +17,18 @@
 #include "../include/server.h"
 #include "../include/action_queue.h"
 
+
+ServerState initialize_server_state(){
+
+    ServerState server_state = {0};
+    pthread_mutex_init(&server_state.action_queue.mutex, NULL);
+
+    server_state.game_state.players[0].curr_fall_time = INITIAL_FALLING_TIME;
+    server_state.game_state.players[1].curr_fall_time = INITIAL_FALLING_TIME;
+
+    return server_state;
+}
+
 int make_server_socket(){
 
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -157,7 +169,7 @@ void* server_side_loop(void* args){
             handle_player_action(server_state, &data);
             processed++;
         }
-        
+
 
 
     }

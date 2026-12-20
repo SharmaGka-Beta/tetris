@@ -225,8 +225,7 @@ int main(){
 
     pthread_t client_listener_thread, server_thread, client_thread;
 
-    ServerState server_state = {0};
-    pthread_mutex_init(&server_state.action_queue.mutex, NULL);
+    ServerState server_state = initialize_server_state();
 
     int client_owned_client_fd = -1;
     ClientRole assigned_role = -1;

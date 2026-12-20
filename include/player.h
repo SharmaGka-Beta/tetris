@@ -11,6 +11,12 @@ typedef struct{
     int game_over;
     bool ready;
 
+    bool new_piece;
+    
+    long long curr_fall_time;
+    long long last_fall;
+    long long falling_time;
+
 }Player;
 
 typedef struct{
