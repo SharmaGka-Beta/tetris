@@ -15,6 +15,7 @@
 #include "../include/player.h"
 #include "../include/constants.h"
 #include "../include/server.h"
+#include "../include/action_queue.h"
 
 int make_server_socket(){
 
@@ -123,6 +124,23 @@ void* accept_client(void* args){
     }
 
     return NULL;
+}
+
+PlayerGameState create_player_snapshot(ServerState* server_state, ClientRole role){
+
+    PlayerGameState snapshot;
+
+    int other_index = (role == HOST) ? PLAYER2 : HOST;
+
+    snapshot.board = (server_state -> game_state).boards[role];
+    snapshot.self = (server_state -> game_state).players[role];
+    snapshot.other = (server_state -> game_state).players[other_index];
+
+    return snapshot;
+}
+
+void* server_side_loop(void* args){
+
 }
 
 void handle_player_action(int client_fd, Board* board, Player* self, Player* other){

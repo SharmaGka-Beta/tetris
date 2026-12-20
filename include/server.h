@@ -4,9 +4,11 @@
 #include "client.h"
 #include "constants.h"
 #include "game_logic.h"
+#include "action_queue.h"
 
 int make_server_socket();
 void* accept_client(void*);
+void* server_side_loop(void* args);
 
 typedef struct{
 
@@ -21,6 +23,8 @@ typedef struct{
     bool player2_ready;
 
     GameState game_state;
+
+    ActionQueue action_queue;
     
 }ServerState;
 

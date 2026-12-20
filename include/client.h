@@ -5,16 +5,6 @@
 #include "board.h"
 #include "player.h"
 
-typedef enum{
-    MOVE_LEFT,
-    MOVE_RIGHT,
-    ROTATE_LEFT,
-    ROTATE_RIGHT,
-    SOFT_DROP,
-    QUIT,
-    READY
-
-}Action;
 
 typedef enum{
     HOST,

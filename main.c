@@ -194,15 +194,20 @@ void initialize(){
     initialize_colors();
 }
 
-void run_game(ServerState* server, WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other){
+// void run_game(ServerState* server, WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other){
 
-    if(server->host_connected && !server->player2_connected){
-        hosting_window(main_window, side_window_self, side_window_other, server);
-    }
-    else if(server->host_connected && server->player2_connected){
-        //render main game
-    }
-}
+//     while(1){
+
+//         if(server->host_connected && !server->player2_connected){
+            
+//         }
+//         else if(server->host_connected && server->player2_connected){
+//             for(int i = 0; i < server->client_count; i++){
+//                 //send game to every client based on their role
+//             }
+//         }
+//     }
+// }
 
 int main(){
     
@@ -218,20 +223,16 @@ int main(){
 
     MenuChoice menu_choice = process_initial_menu(menu_window);
 
-    pthread_t client_listener_thread;
-
-    WINDOW* side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start - dim.board_cols_count);
-    WINDOW* side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start + dim.board_cols_count);
+    pthread_t client_listener_thread, server_thread, client_thread;
 
     ServerState server_state = {0};
+    pthread_mutex_init(&server_state.action_queue.mutex, NULL);
 
     int client_owned_client_fd = -1;
     ClientRole assigned_role = -1;
 
     if(menu_choice == MENU_QUIT){
         delwin(menu_window);
-        delwin(side_window_self);
-        delwin(side_window_other);
         endwin();
         return 0;
     }
@@ -246,9 +247,9 @@ int main(){
 
         server_state.server_fd = server_fd;
 
-        int result = pthread_create(&client_listener_thread, NULL, accept_client, &server_state);
+        int listener_thread_result = pthread_create(&client_listener_thread, NULL, accept_client, &server_state);
 
-        if(result != 0){
+        if(listener_thread_result != 0){
             //error
         }
 
@@ -267,6 +268,14 @@ int main(){
         if(handshake_result <= 0){
             //error
         }
+
+        int server_thread_result = pthread_create(&server_thread, NULL, server_side_loop, &server_state);
+
+        if(server_thread_result != 0){
+            //error
+        }
+
+        //create client thread for host
 
     }
     else if(menu_choice == MENU_JOIN){
@@ -290,12 +299,18 @@ int main(){
         if(handshake_result <= 0){
             //error
         }
+
+        //create client thread
     }
 
+    WINDOW* side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start - dim.board_cols_count);
+    WINDOW* side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start + dim.board_cols_count);
+    
     //game loop
 
     if(menu_choice == MENU_HOST){
         pthread_join(client_listener_thread, NULL);
+        pthread_join(server_thread, NULL);
         close(server_state.server_fd);
     }
     
