@@ -28,4 +28,13 @@ typedef struct{
 
 }PlayerGameState;
 
+typedef struct{
+
+    Board board1;
+    Board board2;
+    Player player1;
+    Player player2;
+    
+}SpectatorGameState;
+
 #endif

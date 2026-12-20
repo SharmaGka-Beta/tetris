@@ -22,6 +22,7 @@ ServerState initialize_server_state(){
 
     ServerState server_state = {0};
     pthread_mutex_init(&server_state.action_queue.mutex, NULL);
+    pthread_mutex_init(&server_state.clients_mutex, NULL);
     server_state.running = true;
 
     return server_state;
@@ -71,6 +72,12 @@ void* accept_client(void* args){
         
         int client_fd = accept(server_fd, NULL, NULL);
 
+        if (client_fd < 0) {
+            if (errno == EINTR)
+                continue;
+            break;
+        }
+
         if(server_state -> client_count >= MAX_USERS){
             close(client_fd);
             continue;
@@ -104,20 +111,23 @@ void* accept_client(void* args){
                     close(client_fd);
                     continue;
                 }
-                client.role = HOST;
-                send_all(client_fd, HOST, sizeof(client.role));
+                ClientRole role = HOST;
+                client.role = role;
+                send_all(client_fd, role, sizeof(role));
                 server_state -> host_connected = true;
                 initialize_player(&(server_state -> game_state), 0);
                 break;
             
             case PLAYER_CONNECTION:
                 if(server_state -> player2_connected){
-                    client.role = SPECTATOR;
-                    send_all(client_fd, SPECTATOR, sizeof(client.role));
+                    ClientRole role = SPECTATOR;
+                    client.role = role;
+                    send_all(client_fd, role, sizeof(role));
                 }
                 else{
-                    client.role = PLAYER2;
-                    send_all(client_fd, PLAYER2, sizeof(client.role));
+                    ClientRole role = PLAYER2;
+                    client.role = role;
+                    send_all(client_fd, role, sizeof(role));
                     server_state -> player2_connected = true;
                     initialize_player(&(server_state -> game_state), 1);
                 }
@@ -129,8 +139,13 @@ void* accept_client(void* args){
 
         }
 
+        pthread_mutex_lock(&server_state->clients_mutex);
+
         (server_state -> clients)[server_state -> client_count] = client; 
         (server_state -> client_count)++;
+
+        pthread_mutex_unlock(&server_state->clients_mutex);
+
     }
 
     return NULL;
@@ -149,6 +164,19 @@ PlayerGameState create_player_snapshot(ServerState* server_state, ClientRole rol
     return snapshot;
 }
 
+SpectatorGameState create_spectator_snapshot(ServerState* server_state){
+
+    SpectatorGameState snapshot;
+
+    snapshot.board1 = (server_state -> game_state).boards[0];
+    snapshot.board2 = (server_state -> game_state).boards[1];
+    snapshot.player1 = (server_state -> game_state).players[0];
+    snapshot.player2 = (server_state -> game_state).players[1];
+
+    return snapshot;
+    
+}
+
 long long get_time_ms() {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -160,8 +188,6 @@ long long get_time_ms() {
 void* server_side_loop(void* args){
 
     ServerState* server_state = (ServerState*)args;
-
-    ActionQueue* queue = &(server_state -> action_queue);
     
     while(server_state -> running){
 
@@ -183,9 +209,29 @@ void* server_side_loop(void* args){
             Player* player = &(server_state -> game_state).players[i];
             Board* board = &(server_state -> game_state).boards[i];
 
-            if(!player -> game_over && current_time - player -> last_fall >= player -> falling_time){
+            if((server_state -> game_state).game_started && !player -> game_over && current_time - player -> last_fall >= player -> falling_time){
                 process_board(player, board);
                 player -> last_fall = current_time;
+            }
+        }
+
+        for(int i = 0; i < server_state -> client_count; i++){
+
+            ClientRole role = (server_state->clients)[i].role;
+            int client_fd = (server_state->clients)[i].client_fd;
+
+            int result = -1;
+            
+            if(role == HOST || role == PLAYER2){
+                PlayerGameState snapshot = create_player_snapshot(server_state, role);
+                result = send_all(client_fd, &snapshot, sizeof(snapshot));
+            }
+            else if(role == SPECTATOR){
+                SpectatorGameState snapshot = create_spectator_snapshot(server_state);
+                result = send_all(client_fd, &snapshot, sizeof(snapshot));
+            }
+            if(result == -1){
+                //error
             }
         }
         usleep(10000); //10ms

@@ -12,6 +12,7 @@ typedef struct{
     int server_fd;
     Client clients[MAX_USERS];
     int client_count;
+    pthread_mutex_t clients_mutex;
 
     bool host_connected;
     bool player2_connected;
