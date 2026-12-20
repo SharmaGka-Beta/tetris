@@ -4,8 +4,8 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <errno.h>
+#include <time.h>
 
-#include <stdio.h>
 
 #include "../include/client.h"
 #include "../include/connection.h"
@@ -22,9 +22,7 @@ ServerState initialize_server_state(){
 
     ServerState server_state = {0};
     pthread_mutex_init(&server_state.action_queue.mutex, NULL);
-
-    server_state.game_state.players[0].curr_fall_time = INITIAL_FALLING_TIME;
-    server_state.game_state.players[1].curr_fall_time = INITIAL_FALLING_TIME;
+    server_state.running = true;
 
     return server_state;
 }
@@ -151,13 +149,21 @@ PlayerGameState create_player_snapshot(ServerState* server_state, ClientRole rol
     return snapshot;
 }
 
+long long get_time_ms() {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+
+    return (long long)ts.tv_sec * 1000
+         + ts.tv_nsec / 1000000;
+}
+
 void* server_side_loop(void* args){
 
     ServerState* server_state = (ServerState*)args;
 
     ActionQueue* queue = &(server_state -> action_queue);
     
-    while(true){
+    while(server_state -> running){
 
         int processed = 0;
         ActionData data;
@@ -170,9 +176,22 @@ void* server_side_loop(void* args){
             processed++;
         }
 
+        for(int i = 0; i < 2; i++){
 
+            long long current_time = get_time_ms();
+
+            Player* player = &(server_state -> game_state).players[i];
+            Board* board = &(server_state -> game_state).boards[i];
+
+            if(!player -> game_over && current_time - player -> last_fall >= player -> falling_time){
+                process_board(player, board);
+                player -> last_fall = current_time;
+            }
+        }
+        usleep(10000); //10ms
 
     }
+    return NULL;
 }
 
 void handle_player_action(ServerState* server_state, ActionData* data){

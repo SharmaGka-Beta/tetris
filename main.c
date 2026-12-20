@@ -18,34 +18,6 @@
 #include "include/connection.h"
 
 
-long long get_time_ms() {
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-
-    return (long long)ts.tv_sec * 1000
-         + ts.tv_nsec / 1000000;
-}
-
-int get_base_points(int lines){
-
-    if(lines == 0){
-        return 0;
-    }
-    if(lines == 1){
-        return BASE_SCORE_1;
-    }
-    if(lines == 2){
-        return BASE_SCORE_2;
-    }
-    if(lines == 3){
-        return BASE_SCORE_3;
-    }
-    if(lines == 4){
-        return BASE_SCORE_4;
-    }
-    return BASE_SCORE_MORE;
-}
-
 void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
 
     int running = 1;
@@ -117,51 +89,6 @@ void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
             fall_time = curr_fall_time;
         }
 
-        long long current_time = get_time_ms();
-
-        if (!player.game_over && current_time - last_fall >= fall_time){
-
-            if(new_piece){
-                if(!spawn_block(board)){
-                    player.game_over = 1;
-                    redraw_sidewindow(side_window, &player, 0);
-
-                }
-                else{
-                    new_piece = false;
-                }
-            }
-            else if(!can_fall(board)){
-                int deleted_rows = convert_piece(window, board);
-                if(deleted_rows > 0){
-
-                    cleared_lines += deleted_rows;
-                    while(cleared_lines >= LINES_FOR_LEVEL_UP){
-                        player.level++;
-                        if(player.level%LEVELS_PER_SPEEDUP == 0 && curr_fall_time > 100){
-                            curr_fall_time *= FALL_TIME_REDUCTION_FACTOR;
-                        }
-                        cleared_lines -= 10;
-                    }
-
-                    player.score += get_base_points(deleted_rows)*(player.level);
-                    player.score += player.combo*(player.level)*COMBO_POINTS_SCALING_FACTOR;
-                    player.combo += 1;
-                }
-                else{
-                    player.combo = 0;
-                }
-                redraw_sidewindow(side_window, &player, 0);
-                new_piece = true;
-            }
-            else{
-                fall(window, board);
-            }
-
-            last_fall = current_time;
-        }
-
-        redraw_window(window, board);
     }
 }
 

@@ -16,6 +16,8 @@ typedef struct{
     bool host_connected;
     bool player2_connected;
 
+    bool running;
+
     GameState game_state;
 
     ActionQueue action_queue;

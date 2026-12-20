@@ -2,6 +2,7 @@
 #include "../include/piece.h"
 #include "../include/renderer.h"
 #include "../include/game_logic.h"
+#include "../include/player.h"
 
 #include <string.h>
 
@@ -9,7 +10,71 @@
 //1 - falling
 //2 - stopped
 
-int convert_piece(WINDOW* window, Board* board){
+int get_base_points(int lines){
+
+    if(lines == 0){
+        return 0;
+    }
+    if(lines == 1){
+        return BASE_SCORE_1;
+    }
+    if(lines == 2){
+        return BASE_SCORE_2;
+    }
+    if(lines == 3){
+        return BASE_SCORE_3;
+    }
+    if(lines == 4){
+        return BASE_SCORE_4;
+    }
+    return BASE_SCORE_MORE;
+}
+
+
+void process_board(Player* player, Board* board){
+
+    if (player->game_over){
+        return;
+    }
+
+    if(player -> new_piece){
+        if(!spawn_block(board)){
+            player -> game_over = 1;
+        }
+        else{
+            player -> new_piece = false;
+        }
+    }
+    else if(!can_fall(board)){
+
+        convert_piece(board);
+        int deleted_rows = delete_rows(board);
+        if(deleted_rows > 0){
+
+            player -> cleared_lines += deleted_rows;
+            while(player -> cleared_lines >= LINES_FOR_LEVEL_UP){
+                player -> level++;
+                if(player -> level%LEVELS_PER_SPEEDUP == 0 && player -> curr_fall_time > 100){
+                    player -> curr_fall_time *= FALL_TIME_REDUCTION_FACTOR;
+                }
+                player -> cleared_lines -= LINES_FOR_LEVEL_UP;
+            }
+
+            player -> score += get_base_points(deleted_rows)*(player -> level);
+            player -> score += player -> combo*(player -> level)*COMBO_POINTS_SCALING_FACTOR;
+            player -> combo += 1;
+        }
+        else{
+            player -> combo = 0;
+        }
+        player -> new_piece = true;
+    }
+    else{
+        fall(board);
+    }
+}
+
+void convert_piece(Board* board){
 
     for(int i = 0; i < BOARD_LOGICAL_ROWS; i++){
         for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
@@ -18,7 +83,6 @@ int convert_piece(WINDOW* window, Board* board){
             }
         }
     }
-    return delete_rows(window, board);
 }
 
 bool can_fall(Board* board){
@@ -71,10 +135,10 @@ bool can_left(Board* board){
     return true;
 }
 
-void fall(WINDOW* window, Board* board){
+void fall(Board* board){
 
     if(!can_fall(board)){
-        convert_piece(window, board);
+        convert_piece(board);
         return;
     }
 
@@ -94,7 +158,7 @@ void fall(WINDOW* window, Board* board){
     }    
 }
 
-void move_down(WINDOW* window, Board* board, int row){
+void move_down(Board* board, int row){
 
     for(int i = row; i > 0; i--){
         for(int j = 0; j < BOARD_LOGICAL_COLS; j++){
@@ -107,10 +171,9 @@ void move_down(WINDOW* window, Board* board, int row){
         board->cells[0][j] = 0;
         board->colors[0][j] = 0;
     }
-    redraw_window(window, board);
 }
 
-int delete_rows(WINDOW* window, Board* board){
+int delete_rows(Board* board){
 
     int deleted_rows = 0;
 
@@ -131,9 +194,7 @@ int delete_rows(WINDOW* window, Board* board){
             board->cells[i][j] = 0;
             board->colors[i][j] = 0;
         } 
-        redraw_window(window, board);
-        napms(100);
-        move_down(window, board, i);
+        move_down(board, i);
         i++;
     }
 
