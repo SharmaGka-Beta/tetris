@@ -5,6 +5,7 @@
 #include <pthread.h>
 #include <unistd.h>
 #include <stdio.h>
+#include <arpa/inet.h>
 
 #include "include/board.h"
 #include "include/piece.h"
@@ -251,7 +252,22 @@ int main(){
 
     }
     else if(menu_choice == MENU_JOIN){
-        //joining screen
+        char ip_addr[INET_ADDRSTRLEN];
+
+        take_input(menu_window, ip_addr, INET_ADDRSTRLEN - 1);
+
+        int client_owned_client_fd = connect_to_server(ip_addr);
+
+        if(client_owned_client_fd == -1){
+            //error
+        }
+        ConnectionType connection = PLAYER_CONNECTION;
+
+        int connection_result = send_all(client_owned_client_fd, &connection, sizeof(connection));
+
+        if(connection_result != 1){
+            //error
+        }
     }
 
     delwin(menu_window);

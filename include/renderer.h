@@ -11,4 +11,6 @@ void redraw_sidewindow(WINDOW*, const Player*);
 
 void render_initial_menu(WINDOW*, int selected);
 
+void take_input(WINDOW* window, char* buffer, int max_size);
+
 #endif

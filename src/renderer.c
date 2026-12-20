@@ -98,3 +98,19 @@ void render_initial_menu(WINDOW* window, int selected){
     wrefresh(window);
 
 }
+
+void take_input(WINDOW* window, char* buffer, int max_size){
+    echo();
+    curs_set(1);
+
+    int rows = getmaxy(window);
+
+    wattron(window, A_BOLD);
+    mvwprintw(window, rows - 2, 1, "Enter server IP: ");
+    wrefresh(window);
+    wgetnstr(window, buffer, max_size);
+    wattroff(window, A_BOLD);
+
+    noecho();
+    curs_set(0);
+}
