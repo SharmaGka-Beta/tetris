@@ -194,6 +194,7 @@ int main(){
         if(handshake_result <= 0){
             //error
         }
+        initialize_player(&server_state.game_state, assigned_role);
 
         int server_thread_result = pthread_create(&server_thread, NULL, server_side_loop, &server_state);
 
@@ -225,7 +226,6 @@ int main(){
         if(handshake_result <= 0){
             //error
         }
-
         //create client thread
     }
 

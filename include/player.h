@@ -2,6 +2,7 @@
 #define PLAYER_H
 
 #include "board.h"
+#include "server.h"
 
 typedef struct{
 
@@ -25,6 +26,7 @@ typedef struct{
     Board board;
     Player self;
     Player other;
+    ServerCondition cond;
 
 }PlayerGameState;
 
@@ -34,7 +36,7 @@ typedef struct{
     Board board2;
     Player player1;
     Player player2;
-    
+
 }SpectatorGameState;
 
 #endif

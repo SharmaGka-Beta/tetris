@@ -69,6 +69,15 @@ void* accept_client(void* args){
     int server_fd = server_state -> server_fd;
 
     while(true){
+
+        if(!server_state -> player2_connected){
+            //send waiting info
+            continue;
+        }
+        if(!server_state -> running){
+            //send waiting info
+            continue;
+        }
         
         int client_fd = accept(server_fd, NULL, NULL);
 
@@ -115,7 +124,6 @@ void* accept_client(void* args){
                 client.role = role;
                 send_all(client_fd, role, sizeof(role));
                 server_state -> host_connected = true;
-                initialize_player(&(server_state -> game_state), 0);
                 break;
             
             case PLAYER_CONNECTION:
@@ -129,13 +137,12 @@ void* accept_client(void* args){
                     client.role = role;
                     send_all(client_fd, role, sizeof(role));
                     server_state -> player2_connected = true;
-                    initialize_player(&(server_state -> game_state), 1);
                 }
                 break;
 
             default:
                 close(client_fd);
-                continue;
+                continue; 
 
         }
 
@@ -160,6 +167,7 @@ PlayerGameState create_player_snapshot(ServerState* server_state, ClientRole rol
     snapshot.board = (server_state -> game_state).boards[role];
     snapshot.self = (server_state -> game_state).players[role];
     snapshot.other = (server_state -> game_state).players[other_index];
+    snapshot.cond = GAME_STARTED;
 
     return snapshot;
 }

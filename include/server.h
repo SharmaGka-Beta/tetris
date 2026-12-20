@@ -6,6 +6,14 @@
 #include "game_logic.h"
 #include "action_queue.h"
 
+typedef enum{
+
+    HOST_WAITING,
+    NOT_READY,
+    GAME_STARTED
+
+} ServerCondition;
+
 
 typedef struct{
 
@@ -22,6 +30,8 @@ typedef struct{
     GameState game_state;
 
     ActionQueue action_queue;
+
+    ServerCondition cond;
 
     
 }ServerState;
