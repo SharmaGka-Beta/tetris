@@ -2,6 +2,7 @@
 #define ACTION_QUEUE_H
 
 #include "constants.h"
+#include "server.h"
 #include <pthread.h>
 
 typedef enum{
@@ -33,5 +34,8 @@ typedef struct{
     pthread_mutex_t mutex;
     
 }ActionQueue;
+
+bool push(ServerState* state, ActionData* action);
+bool pop(ServerState* state, ActionData* action);
 
 #endif

@@ -141,61 +141,61 @@ PlayerGameState create_player_snapshot(ServerState* server_state, ClientRole rol
 
 void* server_side_loop(void* args){
 
+    ServerState* server_state = (ServerState*)args;
+
+    ActionQueue* queue = &(server_state -> action_queue);
+    
+    while(true){
+
+        int processed = 0;
+        ActionData data;
+        while(processed < 10){
+            bool result = pop(server_state, &data);
+            if(!result){
+                break;
+            }
+            handle_player_action(server_state, &data);
+            processed++;
+        }
+        
+
+
+    }
 }
 
-void handle_player_action(int client_fd, Board* board, Player* self, Player* other){
+void handle_player_action(ServerState* server_state, ActionData* data){
 
-    Action action;
+    Action action = data -> action;
+    int idx = data -> client_idx;
 
-    while(1){
+    Board* board = &(server_state -> game_state).boards[idx];
 
-        int received = receive_all(client_fd, &action, sizeof(action));
-
-        if (received == 0) {
-            //player disconnected
+    switch (action) {
+        case MOVE_LEFT:
+            move_left(board);
             break;
-        }
 
-        if (received == -1) {
-            //other error
+        case MOVE_RIGHT:
+            move_right(board);
             break;
-        }
 
-        switch (action) {
-            case MOVE_LEFT:
-                move_left(board);
-                break;
+        case ROTATE_LEFT:
+            rotate_left(board);
+            break;
 
-            case MOVE_RIGHT:
-                move_right(board);
-                break;
+        case ROTATE_RIGHT:
+            rotate_right(board);
+            break;
 
-            case ROTATE_LEFT:
-                rotate_left(board);
-                break;
+        case QUIT:
+            //call quit
+            return;
+        
+        case READY:
+            //call ready
+            break;
 
-            case ROTATE_RIGHT:
-                rotate_right(board);
-                break;
-
-            case QUIT:
-                //call quit
-                return;
-            
-            case READY:
-                //call ready
-                break;
-
-            default:
-                break;
-        }
-        PlayerGameState snapshot;
-        snapshot.board = *board;
-        snapshot.self = *self;
-        snapshot.other = *other;
-
-        if(send_all(client_fd, &snapshot, sizeof(snapshot)) == -1){
-            //error
-        }
+        default:
+            break;
     }
 }
