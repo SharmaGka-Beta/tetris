@@ -36,6 +36,13 @@ typedef struct{
     
 }ServerState;
 
+typedef struct{
+
+    ServerState* server_state;
+    int client_id;
+
+}ClientHandler;
+
 int make_server_socket();
 void* accept_client(void*);
 void* server_side_loop(void* args);

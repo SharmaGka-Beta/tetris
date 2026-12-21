@@ -223,6 +223,7 @@ void* server_side_loop(void* args){
             }
         }
 
+        pthread_mutex_lock(&server_state->clients_mutex);
         for(int i = 0; i < server_state -> client_count; i++){
 
             ClientRole role = (server_state->clients)[i].role;
@@ -242,8 +243,30 @@ void* server_side_loop(void* args){
                 //error
             }
         }
+        pthread_mutex_unlock(&server_state->clients_mutex);
+
         usleep(10000); //10ms
 
+    }
+    return NULL;
+}
+
+void* handle_client(void* args){
+    
+    ClientHandler* handler = (ClientHandler*)args;
+    ServerState* server_state = handler -> server_state;
+    int idx = handler -> client_id;
+
+    while(server_state -> running){
+        ActionData action;
+
+        int result = receive_all((server_state->clients[idx]).client_fd, &action, sizeof(action));
+        if(result <= 0){
+            //error
+        }
+        if(!push(server_state, &action)){
+            //error
+        }
     }
     return NULL;
 }

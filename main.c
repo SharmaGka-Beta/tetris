@@ -121,21 +121,6 @@ void initialize(){
     initialize_colors();
 }
 
-// void run_game(ServerState* server, WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other){
-
-//     while(1){
-
-//         if(server->host_connected && !server->player2_connected){
-            
-//         }
-//         else if(server->host_connected && server->player2_connected){
-//             for(int i = 0; i < server->client_count; i++){
-//                 //send game to every client based on their role
-//             }
-//         }
-//     }
-// }
-
 int main(){
     
     initialize();
