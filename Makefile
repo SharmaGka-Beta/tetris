@@ -13,7 +13,8 @@ SRCS = main.c \
 	   src/server.c \
 	   src/connection.c \
 	   src/client.c \
-	   src/player.c
+	   src/player.c \
+	   src/action_queue.c
 
 OBJS = $(SRCS:%.c=build/%.o)
 

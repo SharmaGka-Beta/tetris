@@ -1,5 +1,5 @@
-#include <action_queue.h>
-#include "server.h"
+#include "../include/action_queue.h"
+#include "../include/server.h"
 
 bool push(ServerState* state, ActionData* action){
 

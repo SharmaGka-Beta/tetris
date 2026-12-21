@@ -18,79 +18,79 @@
 #include "include/connection.h"
 
 
-void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
+// void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
 
-    int running = 1;
+//     int running = 1;
 
-    long long last_fall = get_time_ms();
+//     long long last_fall = get_time_ms();
 
-    long long curr_fall_time = INITIAL_FALLING_TIME;
-    long long fall_time = curr_fall_time;
-    bool new_piece = true;
+//     long long curr_fall_time = INITIAL_FALLING_TIME;
+//     long long fall_time = curr_fall_time;
+//     bool new_piece = true;
 
     
 
-    Player player;
-    player.level = 1;
-    player.score = 0;
-    player.combo = 0;
-    player.game_over = -1;
+//     Player player;
+//     player.level = 1;
+//     player.score = 0;
+//     player.combo = 0;
+//     player.game_over = -1;
 
-    int cleared_lines = 0;
+//     int cleared_lines = 0;
 
 
-    redraw_sidewindow(side_window, &player, 0);
+//     redraw_sidewindow(side_window, &player, 0);
 
-    while(running){
+//     while(running){
 
-        int ch = getch();
+//         int ch = getch();
 
-        if(ch == 'q'){
-            running = 0;
-        }
-        else if(!player.game_over && ch == KEY_LEFT){
-            move_left(board);
-        }
-        else if(!player.game_over && ch == KEY_RIGHT){
-            move_right(board);
-        }
-        else if(!player.game_over && ch == 'a'){
-            rotate_left(board);
-        }
-        else if(!player.game_over && ch == 'd'){
-            rotate_right(board);
-        }
-        else if(player.game_over && ch == 'r'){
-            memset(board, 0, sizeof(*board));
+//         if(ch == 'q'){
+//             running = 0;
+//         }
+//         else if(!player.game_over && ch == KEY_LEFT){
+//             move_left(board);
+//         }
+//         else if(!player.game_over && ch == KEY_RIGHT){
+//             move_right(board);
+//         }
+//         else if(!player.game_over && ch == 'a'){
+//             rotate_left(board);
+//         }
+//         else if(!player.game_over && ch == 'd'){
+//             rotate_right(board);
+//         }
+//         else if(player.game_over && ch == 'r'){
+//             memset(board, 0, sizeof(*board));
 
-            curr_fall_time = INITIAL_FALLING_TIME;
-            fall_time = curr_fall_time;
-            last_fall = get_time_ms();
+//             curr_fall_time = INITIAL_FALLING_TIME;
+//             fall_time = curr_fall_time;
+//             last_fall = get_time_ms();
 
-            new_piece = true;
+//             new_piece = true;
 
-            player.level = 1;
-            cleared_lines = 0;
-            player.score = 0;
-            player.combo = 0;
-            player.game_over = 0;
+//             player.level = 1;
+//             cleared_lines = 0;
+//             player.score = 0;
+//             player.combo = 0;
+//             player.game_over = 0;
 
-            redraw_sidewindow(side_window, &player, 0);
-        }
-        else if(ch == 's'){
-            player.game_over = 0;
-            redraw_sidewindow(side_window, &player, 0);
-        }
+//             redraw_sidewindow(side_window, &player, 0);
+//         }
+//         else if(ch == 's'){
+//             player.game_over = 0;
+//             redraw_sidewindow(side_window, &player, 0);
+//         }
 
-        if (!player.game_over && ch == KEY_DOWN) {
-            fall_time = FAST_FALLING_TIME;
-        } 
-        else{
-            fall_time = curr_fall_time;
-        }
+//         if (!player.game_over && ch == KEY_DOWN) {
+//             fall_time = FAST_FALLING_TIME;
+//         } 
+//         else{
+//             fall_time = curr_fall_time;
+//         }
 
-    }
-}
+//     }
+// }
 
 //
 

@@ -16,6 +16,24 @@ typedef enum{
 
 
 typedef struct{
+    
+    Board board;
+    Player self;
+    Player other;
+    ServerCondition cond;
+
+}PlayerGameState;
+
+typedef struct{
+
+    Board board1;
+    Board board2;
+    Player player1;
+    Player player2;
+
+}SpectatorGameState;
+
+typedef struct ServerState{
 
     int server_fd;
     Client clients[MAX_USERS];
@@ -34,7 +52,7 @@ typedef struct{
     ServerCondition cond;
 
     
-}ServerState;
+} ServerState;
 
 typedef struct{
 
@@ -48,6 +66,7 @@ void* accept_client(void*);
 void* server_side_loop(void* args);
 void initialize_server_state(ServerState*);
 void* handle_client(void* args);
+void handle_player_action(ServerState* server_state, ActionData* data);
 
 
 #endif

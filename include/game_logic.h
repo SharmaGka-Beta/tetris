@@ -4,7 +4,6 @@
 #include "board.h"
 #include "player.h"
 #include "piece.h"
-#include <ncurses.h>
 
 typedef struct{
 

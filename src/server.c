@@ -5,7 +5,7 @@
 #include <sys/types.h>
 #include <errno.h>
 #include <time.h>
-
+#include <stdlib.h>
 
 #include "../include/client.h"
 #include "../include/connection.h"
