@@ -39,14 +39,15 @@ typedef struct{
 typedef struct{
 
     ServerState* server_state;
-    int client_id;
+    int client_fd;
 
 }ClientHandler;
 
 int make_server_socket();
 void* accept_client(void*);
 void* server_side_loop(void* args);
-ServerState initialize_server_state();
+void initialize_server_state(ServerState*);
+void* handle_client(void* args);
 
 
 #endif

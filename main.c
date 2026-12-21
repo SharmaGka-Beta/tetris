@@ -135,9 +135,10 @@ int main(){
 
     MenuChoice menu_choice = process_initial_menu(menu_window);
 
-    pthread_t client_listener_thread, server_thread, client_thread;
+    pthread_t client_listener_thread, server_thread;
 
-    ServerState server_state = initialize_server_state();
+    ServerState server_state = {0};
+    initialize_server_state(&server_state);
 
     int client_owned_client_fd = -1;
     ClientRole assigned_role = -1;

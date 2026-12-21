@@ -18,14 +18,13 @@
 #include "../include/action_queue.h"
 
 
-ServerState initialize_server_state(){
+void initialize_server_state(ServerState* server_state){
 
-    ServerState server_state = {0};
-    pthread_mutex_init(&server_state.action_queue.mutex, NULL);
-    pthread_mutex_init(&server_state.clients_mutex, NULL);
-    server_state.running = true;
+    memset(server_state, 0, sizeof(*server_state));
+    pthread_mutex_init(&server_state -> action_queue.mutex, NULL);
+    pthread_mutex_init(&server_state -> clients_mutex, NULL);
+    server_state -> running = true;
 
-    return server_state;
 }
 
 int make_server_socket(){
@@ -69,15 +68,6 @@ void* accept_client(void* args){
     int server_fd = server_state -> server_fd;
 
     while(true){
-
-        if(!server_state -> player2_connected){
-            //send waiting info
-            continue;
-        }
-        if(!server_state -> running){
-            //send waiting info
-            continue;
-        }
         
         int client_fd = accept(server_fd, NULL, NULL);
 
@@ -122,7 +112,7 @@ void* accept_client(void* args){
                 }
                 ClientRole role = HOST;
                 client.role = role;
-                send_all(client_fd, role, sizeof(role));
+                send_all(client_fd, &role, sizeof(role));
                 server_state -> host_connected = true;
                 break;
             
@@ -130,12 +120,12 @@ void* accept_client(void* args){
                 if(server_state -> player2_connected){
                     ClientRole role = SPECTATOR;
                     client.role = role;
-                    send_all(client_fd, role, sizeof(role));
+                    send_all(client_fd, &role, sizeof(role));
                 }
                 else{
                     ClientRole role = PLAYER2;
                     client.role = role;
-                    send_all(client_fd, role, sizeof(role));
+                    send_all(client_fd, &role, sizeof(role));
                     server_state -> player2_connected = true;
                 }
                 break;
@@ -153,6 +143,19 @@ void* accept_client(void* args){
 
         pthread_mutex_unlock(&server_state->clients_mutex);
 
+        pthread_t client_handler_thread;
+
+        ClientHandler* client_handler = malloc(sizeof(ClientHandler));
+        client_handler -> server_state = server_state;
+        client_handler -> client_fd = client_fd;
+
+        int handler_thread_result = pthread_create(&client_handler_thread, NULL, handle_client, client_handler);
+
+        if(handler_thread_result != 0){
+            free(client_handler);
+            //error
+        }
+        pthread_detach(client_handler_thread);
     }
 
     return NULL;
@@ -199,6 +202,15 @@ void* server_side_loop(void* args){
     
     while(server_state -> running){
 
+        if(!server_state -> player2_connected){
+            //send waiting info
+            continue;
+        }
+        if(!server_state -> running){
+            //send waiting info
+            continue;
+        }
+
         int processed = 0;
         ActionData data;
         while(processed < 10){
@@ -224,10 +236,15 @@ void* server_side_loop(void* args){
         }
 
         pthread_mutex_lock(&server_state->clients_mutex);
-        for(int i = 0; i < server_state -> client_count; i++){
+        int client_count = server_state -> client_count;
+        pthread_mutex_unlock(&server_state->clients_mutex);
 
+        for(int i = 0; i < client_count; i++){
+
+            pthread_mutex_lock(&server_state->clients_mutex);
             ClientRole role = (server_state->clients)[i].role;
             int client_fd = (server_state->clients)[i].client_fd;
+            pthread_mutex_unlock(&server_state->clients_mutex);
 
             int result = -1;
             
@@ -243,7 +260,6 @@ void* server_side_loop(void* args){
                 //error
             }
         }
-        pthread_mutex_unlock(&server_state->clients_mutex);
 
         usleep(10000); //10ms
 
@@ -255,14 +271,17 @@ void* handle_client(void* args){
     
     ClientHandler* handler = (ClientHandler*)args;
     ServerState* server_state = handler -> server_state;
-    int idx = handler -> client_id;
+    int client_fd = handler -> client_fd;
+
+    free(handler);
 
     while(server_state -> running){
         ActionData action;
 
-        int result = receive_all((server_state->clients[idx]).client_fd, &action, sizeof(action));
+        int result = receive_all(client_fd, &action, sizeof(action));
         if(result <= 0){
             //error
+            break;
         }
         if(!push(server_state, &action)){
             //error
