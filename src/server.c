@@ -6,6 +6,9 @@
 #include <errno.h>
 #include <time.h>
 #include <stdlib.h>
+#include <ifaddrs.h>
+#include <netinet/in.h>
+#include <net/if.h>
 
 #include "../include/client.h"
 #include "../include/connection.h"
@@ -17,6 +20,38 @@
 #include "../include/server.h"
 #include "../include/action_queue.h"
 
+
+int get_local_ip(char* ip_buffer){
+
+    struct ifaddrs *interfaces, *ifa;
+
+    if (getifaddrs(&interfaces) == -1){
+        return -1;
+    }
+
+    for (ifa = interfaces; ifa != NULL; ifa = ifa->ifa_next){
+
+        if (ifa->ifa_addr == NULL){
+            continue;
+        }
+
+        if (strcmp(ifa->ifa_name, "wlo1") == 0 && ifa->ifa_addr->sa_family == AF_INET){
+
+            struct sockaddr_in* addr = (struct sockaddr_in*)ifa->ifa_addr;
+
+            if (inet_ntop(AF_INET, &addr->sin_addr, ip_buffer, INET_ADDRSTRLEN) == NULL){
+                freeifaddrs(interfaces);
+                return -1;
+            }
+
+            freeifaddrs(interfaces);
+            return 0;
+        }
+    }
+
+    freeifaddrs(interfaces);
+    return -1;
+}
 
 void initialize_server_state(ServerState* server_state){
 

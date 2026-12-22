@@ -153,7 +153,8 @@ int main(){
             int server_fd = make_server_socket();
 
             if(server_fd < 0){
-                //error
+                error_message = "Could not make server";
+                break;
             }
 
             server_state.server_fd = server_fd;
@@ -233,13 +234,16 @@ int main(){
 
     wattron(stdscr, A_BOLD);
     if(assigned_role == HOST){
-        mvwprintw_centered(stdscr, getmaxy(stdscr)-2, "You are the Host");
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-3, "You are the Host");
+        char ip_addr[INET_ADDRSTRLEN];
+        get_local_ip(ip_addr);
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-2, "You are on %s", ip_addr);
     }
     else if(assigned_role == PLAYER2){
-        mvwprintw_centered(stdscr, getmaxy(stdscr)-2, "You are Player 2");
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-3, "You are Player 2");
     }
     else if(assigned_role == SPECTATOR){
-        mvwprintw_centered(stdscr, getmaxy(stdscr)-2, "You are a Spectator");
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-3, "You are a Spectator");
     }
     wattroff(stdscr, A_BOLD);
 
@@ -259,10 +263,10 @@ int main(){
     }
     else{
         int midway = getmaxx(stdscr)/2;
-        windows.board_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_count, midway - dim.board_cols_start);
-        windows.board_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_count, midway);
-        windows.side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_count, midway - 2*dim.board_cols_start);
-        windows.side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_count, midway + dim.board_cols_start);
+        windows.board_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, midway - dim.board_cols_count);
+        windows.board_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, midway);
+        windows.side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, midway - 2*dim.board_cols_count);
+        windows.side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, midway + dim.board_cols_count);
     }
 
     game_loop(&client_state, client_owned_client_fd, &windows);
