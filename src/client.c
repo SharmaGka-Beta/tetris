@@ -36,6 +36,27 @@ int connect_to_server(const char* ip_addr){
     return client_fd;
 }
 
+void* get_server_data(void* args){
+
+    while(1){
+        ClientInfo* client_info = (ClientInfo*)args;
+        
+        ClientState* client_state = client_info -> state;
+        int client_fd = client_info -> client_owned_client_fd;
+
+        GameSnapshot snapshot = {0};
+        int result = recieve_all(client_fd, &snapshot, sizeof(snapshot));
+        if(result <= 0){
+            //error
+        }
+
+        pthread_mutex_lock(&(client_state -> client_state_mutex));
+        client_state -> snapshot = *snapshot;
+        pthread_mutex_unlock(&(client_state -> client_state_mutex));
+    }
+    return NULL;
+}
+
 void send_action(ActionData* data, int client_fd){
 
     int result = send_all(client_fd, data, sizeof(*data));

@@ -164,31 +164,20 @@ void* accept_client(void* args){
     return NULL;
 }
 
-PlayerGameState create_player_snapshot(ServerState* server_state, ClientRole role){
+GameSnapshot create_player_snapshot(ServerState* server_state, ClientRole role){
 
-    PlayerGameState snapshot;
+    GameSnapshot snapshot;
 
     int other_index = (role == HOST) ? PLAYER2 : HOST;
 
-    snapshot.board = (server_state -> game_state).boards[role];
+    snapshot.board_self = (server_state -> game_state).boards[role];
+    snapshot.board_other = (server_state -> game_state).boards[other]
     snapshot.self = (server_state -> game_state).players[role];
     snapshot.other = (server_state -> game_state).players[other_index];
+    snapshot.role = role;
     snapshot.cond = GAME_STARTED;
 
     return snapshot;
-}
-
-SpectatorGameState create_spectator_snapshot(ServerState* server_state){
-
-    SpectatorGameState snapshot;
-
-    snapshot.board1 = (server_state -> game_state).boards[0];
-    snapshot.board2 = (server_state -> game_state).boards[1];
-    snapshot.player1 = (server_state -> game_state).players[0];
-    snapshot.player2 = (server_state -> game_state).players[1];
-
-    return snapshot;
-    
 }
 
 long long get_time_ms() {
@@ -250,15 +239,10 @@ void* server_side_loop(void* args){
             pthread_mutex_unlock(&server_state->clients_mutex);
 
             int result = -1;
+
+            GameSnapshot snapshot = create_player_snapshot(server_state, role);
+            result = send_all(client_fd, &snapshot, sizeof(snapshot));
             
-            if(role == HOST || role == PLAYER2){
-                PlayerGameState snapshot = create_player_snapshot(server_state, role);
-                result = send_all(client_fd, &snapshot, sizeof(snapshot));
-            }
-            else if(role == SPECTATOR){
-                SpectatorGameState snapshot = create_spectator_snapshot(server_state);
-                result = send_all(client_fd, &snapshot, sizeof(snapshot));
-            }
             if(result == -1){
                 //error
             }

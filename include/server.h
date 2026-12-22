@@ -14,24 +14,23 @@ typedef enum{
 
 } ServerCondition;
 
+typedef struct{
+
+    Board board_self;
+    Board board_other;
+    Player self;
+    Player other;
+    ClientRole role;
+    ServerCondition cond;
+
+} GameSnapshot;
 
 typedef struct{
     
-    Board board;
-    Player self;
-    Player other;
-    ServerCondition cond;
+    GameSnapshot snapshot;
+    pthread_mutex_t client_state_mutex;
 
-}PlayerGameState;
-
-typedef struct{
-
-    Board board1;
-    Board board2;
-    Player player1;
-    Player player2;
-
-}SpectatorGameState;
+}ClientState;
 
 typedef struct ServerState{
 
