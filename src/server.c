@@ -360,8 +360,8 @@ void handle_player_action(ServerState* server_state, ActionData* data){
             if(server_state->cond == GAME_STARTED || server_state->cond == HOST_WAITING){
                 return;
             }
-            server_state->game_state.players[idx].ready = true;
-            if(server_state->game_state.players[other].ready){
+            server_state->game_state.players[idx].ready = !server_state->game_state.players[idx].ready;
+            if(server_state->game_state.players[other].ready && server_state->game_state.players[idx].ready){
                 server_state->cond = GAME_STARTED;
             }
             break;

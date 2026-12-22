@@ -12,6 +12,6 @@ typedef enum{
 
 }MenuChoice;
 
-MenuChoice process_initial_menu(WINDOW*);
+MenuChoice process_initial_menu(WINDOW*, const char* error_message);
 
 #endif

@@ -18,82 +18,6 @@
 #include "include/connection.h"
 
 
-// void game_loop(WINDOW* window, Board* board, WINDOW* side_window){
-
-//     int running = 1;
-
-//     long long last_fall = get_time_ms();
-
-//     long long curr_fall_time = INITIAL_FALLING_TIME;
-//     long long fall_time = curr_fall_time;
-//     bool new_piece = true;
-
-    
-
-//     Player player;
-//     player.level = 1;
-//     player.score = 0;
-//     player.combo = 0;
-//     player.game_over = -1;
-
-//     int cleared_lines = 0;
-
-
-//     redraw_sidewindow(side_window, &player, 0);
-
-//     while(running){
-
-//         int ch = getch();
-
-//         if(ch == 'q'){
-//             running = 0;
-//         }
-//         else if(!player.game_over && ch == KEY_LEFT){
-//             move_left(board);
-//         }
-//         else if(!player.game_over && ch == KEY_RIGHT){
-//             move_right(board);
-//         }
-//         else if(!player.game_over && ch == 'a'){
-//             rotate_left(board);
-//         }
-//         else if(!player.game_over && ch == 'd'){
-//             rotate_right(board);
-//         }
-//         else if(player.game_over && ch == 'r'){
-//             memset(board, 0, sizeof(*board));
-
-//             curr_fall_time = INITIAL_FALLING_TIME;
-//             fall_time = curr_fall_time;
-//             last_fall = get_time_ms();
-
-//             new_piece = true;
-
-//             player.level = 1;
-//             cleared_lines = 0;
-//             player.score = 0;
-//             player.combo = 0;
-//             player.game_over = 0;
-
-//             redraw_sidewindow(side_window, &player, 0);
-//         }
-//         else if(ch == 's'){
-//             player.game_over = 0;
-//             redraw_sidewindow(side_window, &player, 0);
-//         }
-
-//         if (!player.game_over && ch == KEY_DOWN) {
-//             fall_time = FAST_FALLING_TIME;
-//         } 
-//         else{
-//             fall_time = curr_fall_time;
-//         }
-
-//     }
-// }
-
-//
-
 void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* windows){
 
     timeout(50);
@@ -201,8 +125,6 @@ int main(){
     WINDOW* menu_window = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start);
     keypad(menu_window, TRUE);
 
-    MenuChoice menu_choice = process_initial_menu(menu_window);
-
     pthread_t client_listener_thread, server_thread, client_thread;
 
     ServerState server_state = {0};
@@ -213,82 +135,92 @@ int main(){
     ClientState client_state = {0};
     pthread_mutex_init(&(client_state.client_state_mutex), NULL);
 
-    if(menu_choice == MENU_QUIT){
-        delwin(menu_window);
-        endwin();
-        return 0;
-    }
+    const char* error_message = NULL;
+    MenuChoice menu_choice;
 
+    while(true){
 
-    else if(menu_choice == MENU_HOST){
-        int server_fd = make_server_socket();
+        menu_choice = process_initial_menu(menu_window, error_message);
 
-        if(server_fd < 0){
-            //error
+        if(menu_choice == MENU_QUIT){
+            delwin(menu_window);
+            endwin();
+            return 0;
         }
 
-        server_state.server_fd = server_fd;
 
-        int listener_thread_result = pthread_create(&client_listener_thread, NULL, accept_client, &server_state);
+        else if(menu_choice == MENU_HOST){
+            int server_fd = make_server_socket();
 
-        if(listener_thread_result != 0){
-            //error
+            if(server_fd < 0){
+                //error
+            }
+
+            server_state.server_fd = server_fd;
+
+            int listener_thread_result = pthread_create(&client_listener_thread, NULL, accept_client, &server_state);
+
+            if(listener_thread_result != 0){
+                //error
+            }
+
+            client_owned_client_fd = connect_to_server(SELF_IP);
+            if(client_owned_client_fd == -1){
+                //error
+            }
+            ConnectionType connection = HOST_CONNECTION;
+
+            int connection_result = send_all(client_owned_client_fd, &connection, sizeof(connection));
+
+            if(connection_result != 1){
+                //error
+            }
+            int handshake_result = receive_all(client_owned_client_fd, &assigned_role, sizeof(assigned_role));
+            if(handshake_result <= 0){
+                //error
+            }
+            initialize_server_state(&server_state);
+            initialize_player(&server_state.game_state, assigned_role);
+
+            int server_thread_result = pthread_create(&server_thread, NULL, server_side_loop, &server_state);
+
+            if(server_thread_result != 0){
+                //error
+            }
+            client_state.snapshot.cond = HOST_WAITING;
+            break;
+
         }
+        else if(menu_choice == MENU_JOIN){
+            char ip_addr[INET_ADDRSTRLEN];
 
-        client_owned_client_fd = connect_to_server(SELF_IP);
-        if(client_owned_client_fd == -1){
-            //error
+            take_input(menu_window, ip_addr, INET_ADDRSTRLEN - 1);
+
+            client_owned_client_fd = connect_to_server(ip_addr);
+
+            if(client_owned_client_fd == -1){
+                error_message = "Could not connect to server";
+                continue;
+            }
+            ConnectionType connection = PLAYER_CONNECTION;
+
+            int connection_result = send_all(client_owned_client_fd, &connection, sizeof(connection));
+
+            if(connection_result != 1){
+                //error
+            }
+            int handshake_result = receive_all(client_owned_client_fd, &assigned_role, sizeof(assigned_role));
+            if(handshake_result <= 0){
+                //error
+            }
+
+            initialize_player(&server_state.game_state, assigned_role);
+            //create client thread
+
+            client_state.snapshot.cond = NOT_READY;
+            break;
+
         }
-        ConnectionType connection = HOST_CONNECTION;
-
-        int connection_result = send_all(client_owned_client_fd, &connection, sizeof(connection));
-
-        if(connection_result != 1){
-            //error
-        }
-        int handshake_result = receive_all(client_owned_client_fd, &assigned_role, sizeof(assigned_role));
-        if(handshake_result <= 0){
-            //error
-        }
-        initialize_server_state(&server_state);
-        initialize_player(&server_state.game_state, assigned_role);
-
-        int server_thread_result = pthread_create(&server_thread, NULL, server_side_loop, &server_state);
-
-        if(server_thread_result != 0){
-            //error
-        }
-        client_state.snapshot.cond = HOST_WAITING;
-
-    }
-    else if(menu_choice == MENU_JOIN){
-        char ip_addr[INET_ADDRSTRLEN];
-
-        take_input(menu_window, ip_addr, INET_ADDRSTRLEN - 1);
-
-        client_owned_client_fd = connect_to_server(ip_addr);
-
-        if(client_owned_client_fd == -1){
-            //error
-        }
-        ConnectionType connection = PLAYER_CONNECTION;
-
-        int connection_result = send_all(client_owned_client_fd, &connection, sizeof(connection));
-
-        if(connection_result != 1){
-            //error
-        }
-        int handshake_result = receive_all(client_owned_client_fd, &assigned_role, sizeof(assigned_role));
-        if(handshake_result <= 0){
-            //error
-        }
-
-        initialize_player(&server_state.game_state, assigned_role);
-        //create client thread
-
-        client_state.snapshot.cond = NOT_READY;
-
-        
     }
 
     ClientInfo info = {0};
@@ -298,6 +230,18 @@ int main(){
     client_state.snapshot.role = assigned_role;
 
     int client_thread_result = pthread_create(&client_thread, NULL, get_server_data, &info);
+
+    wattron(stdscr, A_BOLD);
+    if(assigned_role == HOST){
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-2, "You are the Host");
+    }
+    else if(assigned_role == PLAYER2){
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-2, "You are Player 2");
+    }
+    else if(assigned_role == SPECTATOR){
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-2, "You are a Spectator");
+    }
+    wattroff(stdscr, A_BOLD);
 
     if(client_thread_result != 0){
         //error

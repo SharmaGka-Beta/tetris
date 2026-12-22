@@ -35,7 +35,7 @@ void mvwprintw_centered(WINDOW *window, int y, const char *text, ...){
     mvwprintw(window, y, x, "%.*s", inner_w, buf);
 }
 
-void redraw_sidewindow(WINDOW* side_window, const Player* player, int other){
+void redraw_sidewindow(WINDOW* side_window, const Player* player, int idx){
     
     int rows, cols;
 
@@ -45,15 +45,23 @@ void redraw_sidewindow(WINDOW* side_window, const Player* player, int other){
 
     wattron(side_window, A_BOLD);
 
-    mvwprintw_centered(side_window, 1, "Player %d", other+1);
+    if(idx == 0){
+        mvwprintw_centered(side_window, 1, "Host");
+    }
+    else{
+        mvwprintw_centered(side_window, 1, "Opponent");
+    }
 
     mvwprintw_centered(side_window, rows/2 - 1, "Score: %d", player->score);
     mvwprintw_centered(side_window, rows/2, "Level: %d", player->level);
     mvwprintw_centered(side_window, rows/2 + 1, "Combo: %d", player->combo);
-    mvwprintw_centered(side_window, rows - 2, "Press q to quit");
+
+    if(idx == 0){
+        mvwprintw_centered(side_window, rows - 2, "Press q to quit");
+    }
 
     if(!player->ready){
-        if(other){
+        if(idx == 1){
             mvwprintw_centered(side_window, rows - 3, "Waiting");
         }
         else{
@@ -74,7 +82,7 @@ void redraw_sidewindow(WINDOW* side_window, const Player* player, int other){
 
 }
 
-void render_initial_menu(WINDOW* window, int selected){
+void render_initial_menu(WINDOW* window, int selected, const char* error_message){
 
     werase(window);
     box(window, 0, 0);
@@ -103,6 +111,10 @@ void render_initial_menu(WINDOW* window, int selected){
         if (i == selected)
             wattroff(window, A_REVERSE);
     }
+
+    if(error_message != NULL){
+        mvwprintw(window, getmaxy(window) - 2, 1, error_message);
+    }
     wattroff(window, A_BOLD);
 
     wrefresh(window);
@@ -114,6 +126,9 @@ void take_input(WINDOW* window, char* buffer, int max_size){
     curs_set(1);
 
     int rows = getmaxy(window);
+
+    werase(window);
+    render_initial_menu(window, 0, NULL);
 
     wattron(window, A_BOLD);
     mvwprintw(window, rows - 2, 1, "Enter server IP: ");
@@ -144,14 +159,14 @@ void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_
 void render_game(WINDOW* main_window_self, WINDOW* main_window_other, WINDOW* side_window_self, WINDOW* side_window_other, ClientState* client_state){
 
     if(client_state -> snapshot.role == SPECTATOR){
-        redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), 0);
-        redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), 0);
+        redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), 0);    //0 matlab self 1 matlab other 
+        redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), 1);
         redraw_window(main_window_self, &(client_state -> snapshot.game_state).boards[0]);
         redraw_window(main_window_other, &(client_state -> snapshot.game_state).boards[1]);
         return;
     }
 
     redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), 0);
-    redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), 0);
+    redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), 1);
     redraw_window(main_window_self, &(client_state -> snapshot.game_state).boards[0]);
 }

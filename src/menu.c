@@ -4,14 +4,14 @@
 #include "../include/menu.h"
 
 
-MenuChoice process_initial_menu(WINDOW* window){
+MenuChoice process_initial_menu(WINDOW* window, const char* error_message){
 
     
     int selected = 0;
     
     while(true){
         
-        render_initial_menu(window, selected);
+        render_initial_menu(window, selected, error_message);
         int ch = wgetch(window);
         
         switch(ch){
