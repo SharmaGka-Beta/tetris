@@ -114,13 +114,8 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
             hosting_window(windows->board_self, windows->side_window_self, windows->side_window_other);
             continue;
         }
-        else if(snapshot.cond == NOT_READY){
-            //not ready screen
-
-        }
-        else if(snapshot.cond == GAME_STARTED){
-            //render the board using client_state
-        }
+        
+        render_game(windows->board_self, windows->board_other, windows->side_window_self, windows->side_window_other, client_state);
 
         ClientRole assigned_role = snapshot.role;
 
@@ -132,10 +127,16 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
         action.client_idx = assigned_role;
         bool valid_action = true;
 
-        if(ch == 'q'){
-            action.action = QUIT;
-        }   
-        else if(ch == KEY_LEFT){
+        bool started = client_state->snapshot.cond == GAME_STARTED;
+
+        if(ch == 'r'){
+            action.action = READY;
+        }
+
+        if(!started){
+            continue;
+        }
+        if(ch == KEY_LEFT){
             action.action = MOVE_LEFT;
         }
         else if(ch == KEY_RIGHT){
@@ -149,9 +150,6 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
         }
         else if(ch == KEY_DOWN){
             action.action = SOFT_DROP;
-        }
-        else if(ch == 'r'){
-            action.action = READY;
         }
         else{
             valid_action = false;

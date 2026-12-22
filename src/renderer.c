@@ -125,9 +125,9 @@ void take_input(WINDOW* window, char* buffer, int max_size){
     curs_set(0);
 }
 
-void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other, ServerState* server_state){
-    redraw_sidewindow(side_window_self, &((server_state -> game_state).players[0]), 0);
-    redraw_window(main_window, &(server_state -> game_state).boards[0]);
+void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other, ClientState* client_state){
+    redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), 0);
+    redraw_window(main_window, &(client_state -> snapshot.game_state).boards[0]);
 
     int rows = getmaxy(side_window_other);
 
@@ -139,6 +139,21 @@ void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_
     wattroff(side_window_other, A_BOLD);
     wrefresh(side_window_other);
 
+}
+
+void render_game(WINDOW* main_window_self, WINDOW* main_window_other, WINDOW* side_window_self, WINDOW* side_window_other, ClientState* client_state){
+
+    if(client_state -> snapshot.role == SPECTATOR){
+        redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), 0);
+        redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), 0);
+        redraw_window(main_window_self, &(client_state -> snapshot.game_state).boards[0]);
+        redraw_window(main_window_other, &(client_state -> snapshot.game_state).boards[1]);
+        return;
+    }
+
+    redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), 0);
+    redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), 0);
+    redraw_window(main_window_self, &(client_state -> snapshot.game_state).boards[0]);
 }
 
 void render_main_game(ServerState* server, int idx_self, int idx_other, WINDOW* window_self, WINDOW* window_other, WINDOW* main_game){
