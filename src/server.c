@@ -129,6 +129,7 @@ void* accept_client(void* args){
                     client.role = role;
                     send_all(client_fd, &role, sizeof(role));
                     server_state -> player2_connected = true;
+                    server_state -> cond = NOT_READY;
                 }
                 break;
 
@@ -180,7 +181,7 @@ GameSnapshot create_player_snapshot(ServerState* server_state, ClientRole role){
     snapshot.game_state.players[self_idx] = (server_state -> game_state).players[self_idx];
     snapshot.game_state.players[other_index] = (server_state -> game_state).players[other_index];
     snapshot.role = role;
-    snapshot.cond = GAME_STARTED;
+    snapshot.cond = server_state->cond;
 
     return snapshot;
 }
@@ -200,11 +201,23 @@ void* server_side_loop(void* args){
     while(server_state -> running){
 
         if(!server_state -> player2_connected){
-            //send waiting info
+            GameSnapshot snapshot = {0};
+            int result = send_all(client_fd, &snapshot, sizeof(snapshot));
+            
+            if(result == -1){
+                //error
+            }
             continue;
         }
-        if(!server_state -> running){
-            //send waiting info
+        if(!server_state -> game_state.game_started){
+
+            GameSnapshot snapshot = {0};
+            snapshot.cond = NOT_READY;
+            int result = send_all(client_fd, &snapshot, sizeof(snapshot));
+            
+            if(result == -1){
+                //error
+            }
             continue;
         }
 
@@ -286,6 +299,7 @@ void handle_player_action(ServerState* server_state, ActionData* data){
 
     Action action = data -> action;
     int idx = data -> client_idx;
+    int other = (idx == 0) ? 1 : 0;
 
     Board* board = &(server_state -> game_state).boards[idx];
 
@@ -311,7 +325,14 @@ void handle_player_action(ServerState* server_state, ActionData* data){
             return;
         
         case READY:
-            //call ready
+
+            if(server_state->cond == GAME_STARTED || server_state->cond == HOST_WAITING){
+                return;
+            }
+            server_state->game_state.players[idx].ready = true;
+            if(server_state->game_state.players[other].ready){
+                server_state.cond = GAME_STARTED;
+            }
             break;
 
         default:

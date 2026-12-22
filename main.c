@@ -111,12 +111,12 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
         }
 
         if(snapshot.cond == HOST_WAITING){
-            //host waiting screen
+            hosting_window(windows->board_self, windows->side_window_self, windows->side_window_other);
             continue;
         }
         else if(snapshot.cond == NOT_READY){
             //not ready screen
-            continue;
+
         }
         else if(snapshot.cond == GAME_STARTED){
             //render the board using client_state
