@@ -4,7 +4,8 @@
 #include <ncurses.h>
 #include "board.h"
 #include "player.h"
-#include <action_queue.h>
+#include "action_queue.h"
+#include "server.h"
 
 
 typedef enum{
@@ -23,6 +24,21 @@ typedef struct{
     int client_fd;
     ClientRole role;
 }Client;
+
+typedef struct{
+
+    GameState game_state;
+    ClientRole role;
+    ServerCondition cond;
+
+} GameSnapshot;
+
+typedef struct{
+    
+    GameSnapshot snapshot;
+    pthread_mutex_t client_state_mutex;
+
+}ClientState;
 
 typedef struct{
 

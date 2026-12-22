@@ -16,4 +16,12 @@ void take_input(WINDOW* window, char* buffer, int max_size);
 void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other, ServerState* server_state);
 void render_main_game(ServerState* server, int idx_self, int idx_other, WINDOW* window_self, WINDOW* window_other, WINDOW* main_game);
 
+typedef struct{
+
+    WINDOW* board_self;
+    WINDOW* board_other;
+    WINDOW* side_window_self;
+    WINDOW* side_window_other;
+
+} Windows;
 #endif

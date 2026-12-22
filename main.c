@@ -94,18 +94,37 @@
 
 //
 
-void game_loop(ClientRole assigned_role, int client_owned_client_fd){
+void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* windows){
+
+    timeout(50);
 
     while(1){
 
         //render ui here
+        pthread_mutex_lock(&client_state->client_state_mutex);
+        GameSnapshot snapshot = client_state -> snapshot;
+        pthread_mutex_unlock(&client_state->client_state_mutex);
 
         int ch = getch();
+        if(ch == 'q'){
+            //quit
+        }
+
+        if(snapshot.cond == HOST_WAITING){
+            //host waiting screen
+            continue;
+        }
+        else if(snapshot.cond == NOT_READY){
+            //not ready screen
+            continue;
+        }
+        else if(snapshot.cond == GAME_STARTED){
+            //render the board using client_state
+        }
+
+        ClientRole assigned_role = snapshot.role;
 
         if(assigned_role == SPECTATOR){
-            if(ch == 'q'){
-                //quit
-            }
             continue;
         }
 
@@ -286,10 +305,25 @@ int main(){
         //error
     }
 
-    WINDOW* side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start - dim.board_cols_count);
-    WINDOW* side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start + dim.board_cols_count);
-    
-    //game loop
+    delwin(menu_window);
+
+    Windows windows = {0};
+
+    if(assigned_role == HOST || assigned_role == PLAYER2){
+        windows.board_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start);
+        windows.board_other = NULL;
+        windows.side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start - dim.board_rows_count, dim.board_cols_start);
+        windows.side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start + dim.board_rows_count, dim.board_cols_start);
+    }
+    else{
+        int midway = getmaxx(stdscr)/2;
+        windows.board_self = newwin(dim.board_rows_count, dim.board_cols_count, midway - dim.board_rows_count, dim.board_cols_start);
+        windows.board_other = newwin(dim.board_rows_count, dim.board_cols_count, midway, dim.board_cols_start);
+        windows.side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, midway - 2*dim.board_rows_count, dim.board_cols_start);
+        windows.side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, midway + dim.board_rows_count, dim.board_cols_start);
+    }
+
+    game_loop(client_state, client_owned_client_fd, windows);
 
     if(menu_choice == MENU_HOST){
         pthread_join(client_listener_thread, NULL);
@@ -300,9 +334,6 @@ int main(){
 
     close(client_owned_client_fd);
 
-    delwin(menu_window);
-    delwin(side_window_self);
-    delwin(side_window_other);
     endwin();
     return 0;
 }

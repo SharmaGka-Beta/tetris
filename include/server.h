@@ -1,7 +1,6 @@
 #ifndef SERVER_H
 #define SERVER_H
 
-#include "client.h"
 #include "constants.h"
 #include "game_logic.h"
 #include "action_queue.h"
@@ -14,20 +13,7 @@ typedef enum{
 
 } ServerCondition;
 
-typedef struct{
-
-    GameState game_state;
-    ClientRole role;
-    ServerCondition cond;
-
-} GameSnapshot;
-
-typedef struct{
-    
-    GameSnapshot snapshot;
-    pthread_mutex_t client_state_mutex;
-
-}ClientState;
+#include "client.h"
 
 typedef struct ServerState{
 
