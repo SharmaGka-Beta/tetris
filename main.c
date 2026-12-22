@@ -186,13 +186,15 @@ int main(){
 
     MenuChoice menu_choice = process_initial_menu(menu_window);
 
-    pthread_t client_listener_thread, server_thread;
+    pthread_t client_listener_thread, server_thread, client_thread;
 
     ServerState server_state = {0};
-    initialize_server_state(&server_state);
 
     int client_owned_client_fd = -1;
     ClientRole assigned_role = -1;
+
+    ClientState client_state = {0};
+    pthread_mutex_init(&(client_state.client_state_mutex), NULL);
 
     if(menu_choice == MENU_QUIT){
         delwin(menu_window);
@@ -231,6 +233,7 @@ int main(){
         if(handshake_result <= 0){
             //error
         }
+        initialize_server_state(&server_state);
         initialize_player(&server_state.game_state, assigned_role);
 
         int server_thread_result = pthread_create(&server_thread, NULL, server_side_loop, &server_state);
@@ -238,8 +241,7 @@ int main(){
         if(server_thread_result != 0){
             //error
         }
-
-        //create client thread for host
+        client_state.snapshot.cond = HOST_WAITING;
 
     }
     else if(menu_choice == MENU_JOIN){
@@ -263,7 +265,25 @@ int main(){
         if(handshake_result <= 0){
             //error
         }
+
+        initialize_player(&server_state.game_state, assigned_role);
         //create client thread
+
+        client_state.snapshot.cond = NOT_READY;
+
+        
+    }
+
+    ClientInfo info = {0};
+    info.state = &client_state;
+    info.client_owned_client_fd = client_owned_client_fd;
+
+    client_state.snapshot.role = assigned_role;
+
+    int client_thread_result = pthread_create(&client_thread, NULL, get_server_data, &info);
+
+    if(client_thread_result != 0){
+        //error
     }
 
     WINDOW* side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start - dim.board_cols_count);

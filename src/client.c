@@ -38,11 +38,12 @@ int connect_to_server(const char* ip_addr){
 
 void* get_server_data(void* args){
 
-    while(1){
-        ClientInfo* client_info = (ClientInfo*)args;
+    ClientInfo* client_info = (ClientInfo*)args;
         
-        ClientState* client_state = client_info -> state;
-        int client_fd = client_info -> client_owned_client_fd;
+    ClientState* client_state = client_info -> state;
+    int client_fd = client_info -> client_owned_client_fd;
+
+    while(1){
 
         GameSnapshot snapshot = {0};
         int result = recieve_all(client_fd, &snapshot, sizeof(snapshot));
@@ -51,7 +52,7 @@ void* get_server_data(void* args){
         }
 
         pthread_mutex_lock(&(client_state -> client_state_mutex));
-        client_state -> snapshot = *snapshot;
+        client_state -> snapshot = snapshot;
         pthread_mutex_unlock(&(client_state -> client_state_mutex));
     }
     return NULL;

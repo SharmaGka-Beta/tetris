@@ -170,10 +170,10 @@ GameSnapshot create_player_snapshot(ServerState* server_state, ClientRole role){
 
     int other_index = (role == HOST) ? PLAYER2 : HOST;
 
-    snapshot.board_self = (server_state -> game_state).boards[role];
-    snapshot.board_other = (server_state -> game_state).boards[other]
-    snapshot.self = (server_state -> game_state).players[role];
-    snapshot.other = (server_state -> game_state).players[other_index];
+    snapshot.game_state.boards[role] = (server_state -> game_state).boards[role];
+    snapshot.game_state.boards[other_index] = (server_state -> game_state).boards[other_index]
+    snapshot.game_state.players[role] = (server_state -> game_state).players[role];
+    snapshot.game_state.players[other_index] = (server_state -> game_state).players[other_index];
     snapshot.role = role;
     snapshot.cond = GAME_STARTED;
 

@@ -16,10 +16,7 @@ typedef enum{
 
 typedef struct{
 
-    Board board_self;
-    Board board_other;
-    Player self;
-    Player other;
+    GameState game_state;
     ClientRole role;
     ServerCondition cond;
 

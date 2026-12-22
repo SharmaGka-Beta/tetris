@@ -28,12 +28,13 @@ typedef struct{
 
     ClientState* state;
     int client_owned_client_fd;
-    
+
 } ClientInfo;
 
 void update_player(WINDOW* window, int server_fd, WINDOW* side_window_own, WINDOW* side_window_other);
 int connect_to_server(const char* ip_addr);
 void send_action(ActionData* data, int client_fd);
+void* get_server_data(void* args);
             
 
 #endif
