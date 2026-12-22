@@ -94,6 +94,57 @@
 
 //
 
+void game_loop(ClientRole assigned_role, int client_owned_client_fd){
+
+    while(1){
+
+        //render ui here
+
+        int ch = getch();
+
+        if(assigned_role == SPECTATOR){
+            if(ch == 'q'){
+                //quit
+            }
+            continue;
+        }
+
+        ActionData action = {0};
+        action.client_idx = assigned_role;
+        bool valid_action = true;
+
+        if(ch == 'q'){
+            action.action = QUIT;
+        }   
+        else if(ch == KEY_LEFT){
+            action.action = MOVE_LEFT;
+        }
+        else if(ch == KEY_RIGHT){
+            action.action = MOVE_RIGHT;
+        }
+        else if(ch == 'a'){
+            action.action = ROTATE_LEFT;
+        }
+        else if(ch == 'd'){
+            action.action = ROTATE_RIGHT;
+        }
+        else if(ch == KEY_DOWN){
+            action.action = SOFT_DROP;
+        }
+        else if(ch == 'r'){
+            action.action = READY;
+        }
+        else{
+            valid_action = false;
+        }
+
+        if(assigned_role != SPECTATOR && valid_action){
+            send_action(&action, client_owned_client_fd);
+        }
+
+    }
+}
+
 void initialize_colors(){
     init_pair(1, COLOR_MAGENTA, COLOR_MAGENTA);
     init_pair(2, COLOR_CYAN, COLOR_CYAN);
