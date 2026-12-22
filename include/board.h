@@ -2,6 +2,7 @@
 #define BOARD_H
 
 #include <ncurses.h>
+
 #include "constants.h"
 
 typedef struct{

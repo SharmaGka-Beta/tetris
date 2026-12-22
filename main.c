@@ -111,7 +111,7 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
         }
 
         if(snapshot.cond == HOST_WAITING){
-            hosting_window(windows->board_self, windows->side_window_self, windows->side_window_other);
+            hosting_window(windows->board_self, windows->side_window_self, windows->side_window_other, client_state);
             continue;
         }
         
@@ -310,18 +310,18 @@ int main(){
     if(assigned_role == HOST || assigned_role == PLAYER2){
         windows.board_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start);
         windows.board_other = NULL;
-        windows.side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start - dim.board_rows_count, dim.board_cols_start);
-        windows.side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start + dim.board_rows_count, dim.board_cols_start);
+        windows.side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start - dim.board_cols_count);
+        windows.side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_start, dim.board_cols_start + dim.board_cols_count);
     }
     else{
         int midway = getmaxx(stdscr)/2;
-        windows.board_self = newwin(dim.board_rows_count, dim.board_cols_count, midway - dim.board_rows_count, dim.board_cols_start);
-        windows.board_other = newwin(dim.board_rows_count, dim.board_cols_count, midway, dim.board_cols_start);
-        windows.side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, midway - 2*dim.board_rows_count, dim.board_cols_start);
-        windows.side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, midway + dim.board_rows_count, dim.board_cols_start);
+        windows.board_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_count, midway - dim.board_cols_start);
+        windows.board_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_count, midway);
+        windows.side_window_self = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_count, midway - 2*dim.board_cols_start);
+        windows.side_window_other = newwin(dim.board_rows_count, dim.board_cols_count, dim.board_rows_count, midway + dim.board_cols_start);
     }
 
-    game_loop(client_state, client_owned_client_fd, windows);
+    game_loop(&client_state, client_owned_client_fd, &windows);
 
     if(menu_choice == MENU_HOST){
         pthread_join(client_listener_thread, NULL);

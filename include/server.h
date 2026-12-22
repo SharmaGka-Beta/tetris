@@ -4,16 +4,9 @@
 #include "constants.h"
 #include "game_logic.h"
 #include "action_queue.h"
-
-typedef enum{
-
-    HOST_WAITING,
-    NOT_READY,
-    GAME_STARTED
-
-} ServerCondition;
-
+#include "shared_types.h"
 #include "client.h"
+
 
 typedef struct ServerState{
 

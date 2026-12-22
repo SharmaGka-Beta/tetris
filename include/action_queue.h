@@ -1,10 +1,12 @@
 #ifndef ACTION_QUEUE_H
 #define ACTION_QUEUE_H
 
-#include "constants.h"
 #include <pthread.h>
 
+#include "constants.h"
+
 typedef struct ServerState ServerState;
+
 
 typedef enum{
     MOVE_LEFT,

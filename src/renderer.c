@@ -155,10 +155,3 @@ void render_game(WINDOW* main_window_self, WINDOW* main_window_other, WINDOW* si
     redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), 0);
     redraw_window(main_window_self, &(client_state -> snapshot.game_state).boards[0]);
 }
-
-void render_main_game(ServerState* server, int idx_self, int idx_other, WINDOW* window_self, WINDOW* window_other, WINDOW* main_game){
-
-    redraw_sidewindow(window_self, &((server -> game_state).players[idx_self]), 0);
-    redraw_sidewindow(window_other, &((server -> game_state).players[idx_other]), 1);
-    redraw_window(main_game, &((server -> game_state).boards[idx_self]));
-}
