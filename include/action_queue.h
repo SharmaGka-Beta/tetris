@@ -13,7 +13,8 @@ typedef enum{
     ROTATE_RIGHT,
     SOFT_DROP,
     QUIT,
-    READY
+    READY,
+    NONE
 
 }Action;
 

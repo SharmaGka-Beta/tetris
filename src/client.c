@@ -36,6 +36,14 @@ int connect_to_server(const char* ip_addr){
     return client_fd;
 }
 
+void send_action(ActionData* data, int client_fd){
+
+    int result = send_all(client_fd, data, sizeof(*data));
+    if(result <= 0){
+        //error
+    }
+}
+
 void update_player(WINDOW* window, int server_fd, WINDOW* side_window_own, WINDOW* side_window_other){
 
     PlayerGameState state;

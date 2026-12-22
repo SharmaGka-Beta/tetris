@@ -102,6 +102,8 @@ void* accept_client(void* args){
         Client client;
         client.client_fd = client_fd;
 
+        ClientRole role;
+
         switch (connection){
 
             case HOST_CONNECTION:
@@ -110,7 +112,7 @@ void* accept_client(void* args){
                     close(client_fd);
                     continue;
                 }
-                ClientRole role = HOST;
+                role = HOST;
                 client.role = role;
                 send_all(client_fd, &role, sizeof(role));
                 server_state -> host_connected = true;
@@ -118,12 +120,12 @@ void* accept_client(void* args){
             
             case PLAYER_CONNECTION:
                 if(server_state -> player2_connected){
-                    ClientRole role = SPECTATOR;
+                    role = SPECTATOR;
                     client.role = role;
                     send_all(client_fd, &role, sizeof(role));
                 }
                 else{
-                    ClientRole role = PLAYER2;
+                    role = PLAYER2;
                     client.role = role;
                     send_all(client_fd, &role, sizeof(role));
                     server_state -> player2_connected = true;
@@ -148,6 +150,7 @@ void* accept_client(void* args){
         ClientHandler* client_handler = malloc(sizeof(ClientHandler));
         client_handler -> server_state = server_state;
         client_handler -> client_fd = client_fd;
+        client_handler -> role = role;
 
         int handler_thread_result = pthread_create(&client_handler_thread, NULL, handle_client, client_handler);
 

@@ -58,6 +58,7 @@ typedef struct{
 
     ServerState* server_state;
     int client_fd;
+    ClientRole role;
 
 }ClientHandler;
 
