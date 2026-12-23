@@ -162,23 +162,31 @@ int main(){
             int listener_thread_result = pthread_create(&client_listener_thread, NULL, accept_client, &server_state);
 
             if(listener_thread_result != 0){
-                //error
+                error_message = "Could not make server";
+                close(server_fd);
+                continue;
             }
 
             client_owned_client_fd = connect_to_server(SELF_IP);
             if(client_owned_client_fd == -1){
-                //error
+                error_message = "Could not connect to server";
+                close(server_fd);
+                continue;
             }
             ConnectionType connection = HOST_CONNECTION;
 
             int connection_result = send_all(client_owned_client_fd, &connection, sizeof(connection));
 
             if(connection_result != 1){
-                //error
+                error_message = "Could not connect to server";
+                close(server_fd);
+                continue;
             }
             int handshake_result = receive_all(client_owned_client_fd, &assigned_role, sizeof(assigned_role));
             if(handshake_result <= 0){
-                //error
+                error_message = "Could not connect to server";
+                close(server_fd);
+                continue;
             }
             initialize_server_state(&server_state);
             initialize_player(&server_state.game_state, assigned_role);
@@ -186,9 +194,25 @@ int main(){
             int server_thread_result = pthread_create(&server_thread, NULL, server_side_loop, &server_state);
 
             if(server_thread_result != 0){
-                //error
+                error_message = "Could not start server";
+                close(server_fd);
+                continue;
             }
             client_state.snapshot.cond = HOST_WAITING;
+
+            ClientInfo info = {0};
+            info.state = &client_state;
+            info.client_owned_client_fd = client_owned_client_fd;
+
+            client_state.snapshot.role = assigned_role;
+
+            int client_thread_result = pthread_create(&client_thread, NULL, get_server_data, &info);
+
+            if(client_thread_result != 0){
+                error_message = "Could not connect to server";
+                close(server_fd);
+                continue;
+            }
             break;
 
         }
@@ -208,29 +232,37 @@ int main(){
             int connection_result = send_all(client_owned_client_fd, &connection, sizeof(connection));
 
             if(connection_result != 1){
-                //error
+                error_message = "Could not connect to server";
+                continue;
             }
             int handshake_result = receive_all(client_owned_client_fd, &assigned_role, sizeof(assigned_role));
             if(handshake_result <= 0){
-                //error
+                error_message = "Could not connect to server";
+                continue;
             }
 
-            initialize_player(&server_state.game_state, assigned_role);
-            //create client thread
 
             client_state.snapshot.cond = NOT_READY;
+            break;
+
+            ClientInfo info = {0};
+            info.state = &client_state;
+            info.client_owned_client_fd = client_owned_client_fd;
+
+            client_state.snapshot.role = assigned_role;
+
+            int client_thread_result = pthread_create(&client_thread, NULL, get_server_data, &info);
+
+            if(client_thread_result != 0){
+                error_message = "Could not connect to server";
+                continue;
+            }
+            initialize_player(&server_state.game_state, assigned_role);
             break;
 
         }
     }
 
-    ClientInfo info = {0};
-    info.state = &client_state;
-    info.client_owned_client_fd = client_owned_client_fd;
-
-    client_state.snapshot.role = assigned_role;
-
-    int client_thread_result = pthread_create(&client_thread, NULL, get_server_data, &info);
 
     wattron(stdscr, A_BOLD);
     if(assigned_role == HOST){
@@ -247,9 +279,6 @@ int main(){
     }
     wattroff(stdscr, A_BOLD);
 
-    if(client_thread_result != 0){
-        //error
-    }
 
     delwin(menu_window);
 

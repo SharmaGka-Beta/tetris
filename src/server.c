@@ -99,11 +99,10 @@ int make_server_socket(){
 void* accept_client(void* args){
 
     ServerState* server_state = (ServerState*)args;
-
     int server_fd = server_state -> server_fd;
 
     while(true){
-        
+
         int client_fd = accept(server_fd, NULL, NULL);
 
         if (client_fd < 0) {
@@ -112,57 +111,49 @@ void* accept_client(void* args){
             break;
         }
 
-        if(server_state -> client_count >= MAX_USERS){
-            close(client_fd);
-            continue;
-        }
-
         
-        if (client_fd < 0) {
-            if (errno == EINTR){
-                continue;
-            }
-            
-            break;
-        }
-
         ConnectionType connection;
         int result = receive_all(client_fd, &connection, sizeof(connection));
-
+        
         if(result <= 0){
             close(client_fd);
             continue;
         }
-
+        
         Client client;
         client.client_fd = client_fd;
-
+        
         ClientRole role;
+        pthread_mutex_lock(&server_state->clients_mutex);
+
+        if(server_state->client_count >= MAX_USERS){
+            close(client_fd);
+            pthread_mutex_unlock(&server_state->clients_mutex);
+            continue;
+        }
 
         switch (connection){
 
             case HOST_CONNECTION:
 
-                if(server_state -> host_connected){
+                if(server_state->host_connected){
                     close(client_fd);
+                    pthread_mutex_unlock(&server_state->clients_mutex);
                     continue;
                 }
                 role = HOST;
                 client.role = role;
-                send_all(client_fd, &role, sizeof(role));
                 server_state -> host_connected = true;
                 break;
             
             case PLAYER_CONNECTION:
-                if(server_state -> player2_connected){
+                if(server_state->player2_connected){
                     role = SPECTATOR;
                     client.role = role;
-                    send_all(client_fd, &role, sizeof(role));
                 }
                 else{
                     role = PLAYER2;
                     client.role = role;
-                    send_all(client_fd, &role, sizeof(role));
                     server_state -> player2_connected = true;
                     server_state -> cond = NOT_READY;
                 }
@@ -170,16 +161,20 @@ void* accept_client(void* args){
 
             default:
                 close(client_fd);
+                pthread_mutex_unlock(&server_state->clients_mutex);
                 continue; 
 
         }
-
-        pthread_mutex_lock(&server_state->clients_mutex);
 
         (server_state -> clients)[server_state -> client_count] = client; 
         (server_state -> client_count)++;
 
         pthread_mutex_unlock(&server_state->clients_mutex);
+
+        result = send_all(client_fd, &role, sizeof(role));
+        if(result <= 0){
+            //error 
+        }
 
         pthread_t client_handler_thread;
 
@@ -235,7 +230,11 @@ void* server_side_loop(void* args){
     
     while(server_state -> running){
 
-        if(!server_state -> player2_connected){
+        pthread_mutex_lock(&server_state->clients_mutex);
+        bool player2_connected = server_state->player2_connected;
+        pthread_mutex_unlock(&server_state->clients_mutex);
+
+        if(!player2_connected){
 
             GameSnapshot snapshot = {0};
 
