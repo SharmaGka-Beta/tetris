@@ -166,15 +166,19 @@ void* accept_client(void* args){
 
         }
 
-        (server_state -> clients)[server_state -> client_count] = client; 
-        (server_state -> client_count)++;
-
         pthread_mutex_unlock(&server_state->clients_mutex);
 
         result = send_all(client_fd, &role, sizeof(role));
         if(result <= 0){
             //error 
         }
+
+        pthread_mutex_lock(&server_state->clients_mutex);
+        (server_state -> clients)[server_state -> client_count] = client; 
+        (server_state -> client_count)++;
+        pthread_mutex_unlock(&server_state->clients_mutex);
+        
+
 
         pthread_t client_handler_thread;
 
@@ -234,6 +238,17 @@ void* server_side_loop(void* args){
         bool player2_connected = server_state->player2_connected;
         pthread_mutex_unlock(&server_state->clients_mutex);
 
+        int processed = 0;
+        ActionData data;
+        while(processed < 10){
+            bool result = pop(server_state, &data);
+            if(!result){
+                break;
+            }
+            handle_player_action(server_state, &data);
+            processed++;
+        }
+
         if(!player2_connected){
 
             GameSnapshot snapshot = {0};
@@ -274,6 +289,7 @@ void* server_side_loop(void* args){
 
                 pthread_mutex_lock(&server_state->clients_mutex);
                 int client_fd = (server_state->clients)[i].client_fd;
+                snapshot.role = server_state->clients[i].role;
                 pthread_mutex_unlock(&server_state->clients_mutex);
 
                 result = send_all(client_fd, &snapshot, sizeof(snapshot));
@@ -286,16 +302,6 @@ void* server_side_loop(void* args){
             continue;
         }
 
-        int processed = 0;
-        ActionData data;
-        while(processed < 10){
-            bool result = pop(server_state, &data);
-            if(!result){
-                break;
-            }
-            handle_player_action(server_state, &data);
-            processed++;
-        }
 
         for(int i = 0; i < 2; i++){
 
@@ -391,13 +397,16 @@ void handle_player_action(ServerState* server_state, ActionData* data){
         
         case READY:
 
+            pthread_mutex_lock(&server_state->clients_mutex);
             if(server_state->cond == GAME_STARTED || server_state->cond == HOST_WAITING){
                 return;
             }
             server_state->game_state.players[idx].ready = !server_state->game_state.players[idx].ready;
             if(server_state->game_state.players[other].ready && server_state->game_state.players[idx].ready){
                 server_state->cond = GAME_STARTED;
+                server_state->game_state.game_started = true;
             }
+            pthread_mutex_unlock(&server_state->clients_mutex);
             break;
 
         default:

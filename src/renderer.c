@@ -35,7 +35,7 @@ void mvwprintw_centered(WINDOW *window, int y, const char *text, ...){
     mvwprintw(window, y, x, "%.*s", inner_w, buf);
 }
 
-void redraw_sidewindow(WINDOW* side_window, const Player* player, int idx){
+void redraw_sidewindow(WINDOW* side_window, const Player* player, ClientRole role, bool window_self){
     
     int rows, cols;
 
@@ -45,8 +45,16 @@ void redraw_sidewindow(WINDOW* side_window, const Player* player, int idx){
 
     wattron(side_window, A_BOLD);
 
-    if(idx == 0){
-        mvwprintw_centered(side_window, 1, "Host");
+    if(window_self){
+        if(role == HOST){
+            mvwprintw_centered(side_window, 1, "You(Host)");
+        }
+        else if(role == SPECTATOR){
+            mvwprintw_centered(side_window, 1, "Host");
+        }
+        else{
+            mvwprintw_centered(side_window, 1, "You(Player 2)");
+        }
     }
     else{
         mvwprintw_centered(side_window, 1, "Opponent");
@@ -56,13 +64,13 @@ void redraw_sidewindow(WINDOW* side_window, const Player* player, int idx){
     mvwprintw_centered(side_window, rows/2, "Level: %d", player->level);
     mvwprintw_centered(side_window, rows/2 + 1, "Combo: %d", player->combo);
 
-    if(idx == 0){
+    if(window_self){
         mvwprintw_centered(side_window, rows - 2, "Press q to quit");
     }
 
     if(!player->ready){
-        if(idx == 1){
-            mvwprintw_centered(side_window, rows - 3, "Waiting");
+        if(!window_self || role == SPECTATOR){
+            mvwprintw_centered(side_window, rows - 3, "Waiting...");
         }
         else{
             mvwprintw_centered(side_window, rows - 3, "Press r when ready");
@@ -141,7 +149,7 @@ void take_input(WINDOW* window, char* buffer, int max_size){
 }
 
 void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other, ClientState* client_state){
-    redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), 0);
+    redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), client_state->snapshot.role, true);
     redraw_window(main_window, &(client_state -> snapshot.game_state).boards[0]);
 
     int rows = getmaxy(side_window_other);
@@ -159,14 +167,14 @@ void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_
 void render_game(WINDOW* main_window_self, WINDOW* main_window_other, WINDOW* side_window_self, WINDOW* side_window_other, ClientState* client_state){
 
     if(client_state -> snapshot.role == SPECTATOR){
-        redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), 0);    //0 matlab self 1 matlab other 
-        redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), 1);
+        redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), client_state->snapshot.role, true);
+        redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), client_state->snapshot.role, false);
         redraw_window(main_window_self, &(client_state -> snapshot.game_state).boards[0]);
         redraw_window(main_window_other, &(client_state -> snapshot.game_state).boards[1]);
         return;
     }
 
-    redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), 0);
-    redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), 1);
+    redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), client_state->snapshot.role, true);
+    redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), client_state->snapshot.role, false);
     redraw_window(main_window_self, &(client_state -> snapshot.game_state).boards[0]);
 }

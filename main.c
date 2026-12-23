@@ -30,9 +30,6 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
         pthread_mutex_unlock(&client_state->client_state_mutex);
 
         int ch = getch();
-        if(ch == 'q'){
-            //quit
-        }
 
         if(snapshot.cond == HOST_WAITING){
             hosting_window(windows->board_self, windows->side_window_self, windows->side_window_other, client_state);
@@ -43,21 +40,32 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
 
         ClientRole assigned_role = snapshot.role;
 
-        if(assigned_role == SPECTATOR){
-            continue;
-        }
-
         ActionData action = {0};
         action.client_idx = assigned_role;
         bool valid_action = true;
+        bool premature_send = false;
 
-        bool started = client_state->snapshot.cond == GAME_STARTED;
+        if(ch == 'q'){
+            action.action = QUIT;
+            premature_send = true;
+        }
+
+        if(assigned_role == SPECTATOR){
+            if(premature_send){
+                send_action(&action, client_owned_client_fd);
+            }
+            continue;
+        }
+
+        bool started = snapshot.cond == GAME_STARTED;
 
         if(ch == 'r'){
             action.action = READY;
+            premature_send = true;
         }
 
         if(!started){
+            
             continue;
         }
         if(ch == KEY_LEFT){
@@ -138,6 +146,8 @@ int main(){
     const char* error_message = NULL;
     MenuChoice menu_choice;
 
+    ClientInfo info = {0};
+
     while(true){
 
         menu_choice = process_initial_menu(menu_window, error_message);
@@ -157,6 +167,7 @@ int main(){
                 break;
             }
 
+            initialize_server_state(&server_state);
             server_state.server_fd = server_fd;
 
             int listener_thread_result = pthread_create(&client_listener_thread, NULL, accept_client, &server_state);
@@ -188,7 +199,6 @@ int main(){
                 close(server_fd);
                 continue;
             }
-            initialize_server_state(&server_state);
             initialize_player(&server_state.game_state, assigned_role);
 
             int server_thread_result = pthread_create(&server_thread, NULL, server_side_loop, &server_state);
@@ -200,7 +210,6 @@ int main(){
             }
             client_state.snapshot.cond = HOST_WAITING;
 
-            ClientInfo info = {0};
             info.state = &client_state;
             info.client_owned_client_fd = client_owned_client_fd;
 
@@ -243,9 +252,7 @@ int main(){
 
 
             client_state.snapshot.cond = NOT_READY;
-            break;
 
-            ClientInfo info = {0};
             info.state = &client_state;
             info.client_owned_client_fd = client_owned_client_fd;
 
