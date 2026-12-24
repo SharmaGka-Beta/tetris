@@ -170,7 +170,7 @@ int main(){
 
             if(server_fd < 0){
                 error_message = "Could not make server";
-                break;
+                continue;
             }
 
             initialize_server_state(&server_state);
