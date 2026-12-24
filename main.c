@@ -206,6 +206,7 @@ int main(){
                 continue;
             }
             initialize_player(&server_state.game_state, assigned_role);
+            initialize_player(&server_state.game_state, PLAYER2);
 
             int server_thread_result = pthread_create(&server_thread, NULL, server_side_loop, &server_state);
 
@@ -270,7 +271,6 @@ int main(){
                 error_message = "Could not connect to server";
                 continue;
             }
-            initialize_player(&server_state.game_state, assigned_role);
             break;
 
         }
