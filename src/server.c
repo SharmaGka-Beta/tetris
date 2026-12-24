@@ -405,6 +405,17 @@ void handle_player_action(ServerState* server_state, ActionData* data){
             rotate_right(board);
             break;
 
+        case SOFT_DROP:
+            pthread_mutex_lock(&server_state->clients_mutex);
+            Player* player = &server_state->game_state.players[idx];
+
+            if(!player->game_over && !player->new_piece && can_fall(board)){
+                fall(board);
+                player->last_fall = get_time_ms();   
+            }
+            pthread_mutex_unlock(&server_state->clients_mutex);
+            break;
+
         case QUIT:
             //call quit
             return;

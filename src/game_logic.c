@@ -55,8 +55,7 @@ void process_board(Player* player, Board* board){
             while(player -> cleared_lines >= LINES_FOR_LEVEL_UP){
                 player -> level++;
                 if(player -> level%LEVELS_PER_SPEEDUP == 0 && player -> curr_fall_time > 100){
-                    player -> curr_fall_time *= FALL_TIME_REDUCTION_FACTOR;
-                    player -> falling_time = player -> curr_fall_time;
+                    player -> falling_time *= FALL_TIME_REDUCTION_FACTOR;
                 }
                 player -> cleared_lines -= LINES_FOR_LEVEL_UP;
             }

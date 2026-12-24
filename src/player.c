@@ -6,7 +6,6 @@ void initialize_player(GameState* game, int idx, unsigned int seed){
 
     Player p1 = {0};
     p1.level = 1;
-    p1.curr_fall_time = INITIAL_FALLING_TIME;
     p1.falling_time = INITIAL_FALLING_TIME;
     game -> players[idx] = p1;
 
