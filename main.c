@@ -25,18 +25,11 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
     while(1){
 
         //render ui here
+        int ch = getch();
+
         pthread_mutex_lock(&client_state->client_state_mutex);
         GameSnapshot snapshot = client_state -> snapshot;
         pthread_mutex_unlock(&client_state->client_state_mutex);
-
-        int ch = getch();
-
-        if(snapshot.cond == HOST_WAITING){
-            hosting_window(windows->board_self, windows->side_window_self, windows->side_window_other, client_state);
-            continue;
-        }
-        
-        render_game(windows->board_self, windows->board_other, windows->side_window_self, windows->side_window_other, client_state);
 
         ClientRole assigned_role = snapshot.role;
 
@@ -48,7 +41,18 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
         if(ch == 'q'){
             action.action = QUIT;
             premature_send = true;
+            //break?
         }
+
+        if(snapshot.cond == HOST_WAITING){
+            hosting_window(windows->board_self, windows->side_window_self, windows->side_window_other, &snapshot);
+            if(premature_send){
+                send_action(&action, client_owned_client_fd);
+            }
+            continue;
+        }
+        
+        render_game(windows->board_self, windows->board_other, windows->side_window_self, windows->side_window_other, &snapshot);
 
         if(assigned_role == SPECTATOR){
             if(premature_send){
@@ -65,7 +69,9 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
         }
 
         if(!started){
-            
+            if(premature_send){
+                send_action(&action, client_owned_client_fd);
+            }
             continue;
         }
         if(ch == KEY_LEFT){

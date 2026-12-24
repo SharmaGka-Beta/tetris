@@ -201,7 +201,7 @@ void* accept_client(void* args){
 
 GameSnapshot create_player_snapshot(ServerState* server_state, ClientRole role){
 
-    GameSnapshot snapshot;
+    GameSnapshot snapshot = {0};
 
     int self_idx = role;
     int other_index = (role == PLAYER2) ? HOST : PLAYER2;
@@ -210,10 +210,10 @@ GameSnapshot create_player_snapshot(ServerState* server_state, ClientRole role){
         self_idx = 0;
     }
 
-    snapshot.game_state.boards[self_idx] = (server_state -> game_state).boards[self_idx];
-    snapshot.game_state.boards[other_index] = (server_state -> game_state).boards[other_index];
-    snapshot.game_state.players[self_idx] = (server_state -> game_state).players[self_idx];
-    snapshot.game_state.players[other_index] = (server_state -> game_state).players[other_index];
+    snapshot.game_state.boards[0] = (server_state -> game_state).boards[self_idx];
+    snapshot.game_state.boards[1] = (server_state -> game_state).boards[other_index];
+    snapshot.game_state.players[0] = (server_state -> game_state).players[self_idx];
+    snapshot.game_state.players[1] = (server_state -> game_state).players[other_index];
     snapshot.role = role;
     snapshot.cond = server_state->cond;
 
@@ -279,8 +279,12 @@ void* server_side_loop(void* args){
             GameSnapshot snapshot = {0};
             snapshot.cond = NOT_READY;
 
+            int self_idx = 
+
             pthread_mutex_lock(&server_state->clients_mutex);
             int client_count = server_state -> client_count;
+            snapshot.game_state.players[0].level = 1;
+            snapshot.game_state.players[1].level = 1;
             pthread_mutex_unlock(&server_state->clients_mutex);
 
             for(int i = 0; i < client_count; i++){
@@ -290,6 +294,16 @@ void* server_side_loop(void* args){
                 pthread_mutex_lock(&server_state->clients_mutex);
                 int client_fd = (server_state->clients)[i].client_fd;
                 snapshot.role = server_state->clients[i].role;
+
+                ClientRole role = server_state->clients[i].role;
+                int self_idx = role;
+                int other_index = (role == PLAYER2) ? HOST : PLAYER2;
+
+                if(role == SPECTATOR){
+                    self_idx = 0;
+                }
+                snapshot.game_state.players[0].ready = server_state->game_state.players[self_idx].ready;
+                snapshot.game_state.players[1].ready = server_state->game_state.players[other_index].ready;   
                 pthread_mutex_unlock(&server_state->clients_mutex);
 
                 result = send_all(client_fd, &snapshot, sizeof(snapshot));

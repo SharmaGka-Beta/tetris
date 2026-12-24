@@ -148,9 +148,9 @@ void take_input(WINDOW* window, char* buffer, int max_size){
     curs_set(0);
 }
 
-void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other, ClientState* client_state){
-    redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), client_state->snapshot.role, true);
-    redraw_window(main_window, &(client_state -> snapshot.game_state).boards[0]);
+void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_window_other, GameSnapshot* snapshot){
+    redraw_sidewindow(side_window_self, &((snapshot->game_state).players[0]), snapshot->role, true);
+    redraw_window(main_window, &(snapshot->game_state).boards[0]);
 
     int rows = getmaxy(side_window_other);
 
@@ -164,17 +164,17 @@ void hosting_window(WINDOW* main_window, WINDOW* side_window_self, WINDOW* side_
 
 }
 
-void render_game(WINDOW* main_window_self, WINDOW* main_window_other, WINDOW* side_window_self, WINDOW* side_window_other, ClientState* client_state){
+void render_game(WINDOW* main_window_self, WINDOW* main_window_other, WINDOW* side_window_self, WINDOW* side_window_other, GameSnapshot* snapshot){
 
-    if(client_state -> snapshot.role == SPECTATOR){
-        redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), client_state->snapshot.role, true);
-        redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), client_state->snapshot.role, false);
-        redraw_window(main_window_self, &(client_state -> snapshot.game_state).boards[0]);
-        redraw_window(main_window_other, &(client_state -> snapshot.game_state).boards[1]);
+    if(snapshot->role == SPECTATOR){
+        redraw_sidewindow(side_window_self, &((snapshot->game_state).players[0]), snapshot->role, true);
+        redraw_sidewindow(side_window_other, &((snapshot->game_state).players[1]), snapshot->role, false);
+        redraw_window(main_window_self, &(snapshot->game_state).boards[0]);
+        redraw_window(main_window_other, &(snapshot->game_state).boards[1]);
         return;
     }
 
-    redraw_sidewindow(side_window_self, &((client_state -> snapshot.game_state).players[0]), client_state->snapshot.role, true);
-    redraw_sidewindow(side_window_other, &((client_state -> snapshot.game_state).players[1]), client_state->snapshot.role, false);
-    redraw_window(main_window_self, &(client_state -> snapshot.game_state).boards[0]);
+    redraw_sidewindow(side_window_self, &((snapshot->game_state).players[0]), snapshot->role, true);
+    redraw_sidewindow(side_window_other, &((snapshot->game_state).players[1]), snapshot->role, false);
+    redraw_window(main_window_self, &(snapshot->game_state).boards[0]);
 }
