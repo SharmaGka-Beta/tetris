@@ -8,6 +8,7 @@
 typedef struct{
     int cells[BOARD_LOGICAL_ROWS][BOARD_LOGICAL_COLS];
     int colors[BOARD_LOGICAL_ROWS][BOARD_LOGICAL_COLS];
+    unsigned int rng;
 }Board;
 
 typedef struct{

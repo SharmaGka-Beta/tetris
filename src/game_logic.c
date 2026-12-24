@@ -255,7 +255,7 @@ bool can_spawn(Board* board, Piece* piece){
 
 bool spawn_block(Board* board){
 
-    Piece piece = generate_piece();
+    Piece piece = generate_piece(&board->rng);
 
     normalize(&piece);
 

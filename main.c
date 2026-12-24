@@ -205,8 +205,10 @@ int main(){
                 close(server_fd);
                 continue;
             }
-            initialize_player(&server_state.game_state, assigned_role);
-            initialize_player(&server_state.game_state, PLAYER2);
+
+            unsigned int seed = (unsigned int)rand();
+            initialize_player(&server_state.game_state, assigned_role, seed);
+            initialize_player(&server_state.game_state, PLAYER2, seed);
 
             int server_thread_result = pthread_create(&server_thread, NULL, server_side_loop, &server_state);
 

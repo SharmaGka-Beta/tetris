@@ -2,7 +2,7 @@
 #include "../include/player.h"
 #include "../include/board.h"
 
-void initialize_player(GameState* game, int idx){
+void initialize_player(GameState* game, int idx, unsigned int seed){
 
     Player p1 = {0};
     p1.level = 1;
@@ -11,6 +11,7 @@ void initialize_player(GameState* game, int idx){
     game -> players[idx] = p1;
 
     Board b1 = {0};
+    b1.rng = seed;
     game -> boards[idx] = b1;
 
     game -> game_started = false;

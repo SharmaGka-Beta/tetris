@@ -22,7 +22,7 @@ typedef struct{
 
 void rotate_piece(Piece*);
 void init_piece(Piece*, PieceType);
-Piece generate_piece();
+Piece generate_piece(unsigned int* rng);
 void move_left(Board*);
 void move_right(Board*);
 

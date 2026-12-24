@@ -27,7 +27,7 @@ bool can_rotate_left(Board*);
 bool can_rotate_right(Board*);
 void rotate_left(Board*);
 void rotate_right(Board*);
-void initialize_player(GameState* game, int idx);
+void initialize_player(GameState* game, int idx, unsigned int seed);
 
 void process_board(Player* player, Board* board);
 

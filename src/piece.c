@@ -93,14 +93,14 @@ void init_piece(Piece* piece, PieceType type){
     }
 }
 
-Piece generate_piece(){
+Piece generate_piece(unsigned int* rng){
     
-    PieceType type = rand() % 7;
+    PieceType type = rand_r(rng) % 7;
     
     Piece piece;
     init_piece(&piece, type);
 
-    int rotations = rand() % 4;
+    int rotations = rand_r(rng) % 4;
 
     for(int i = 0; i < rotations; i++){
         rotate_piece(&piece);
