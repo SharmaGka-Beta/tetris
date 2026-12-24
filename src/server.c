@@ -416,6 +416,7 @@ void handle_player_action(ServerState* server_state, ActionData* data){
                 return;
             }
             server_state->game_state.players[idx].ready = !server_state->game_state.players[idx].ready;
+            server_state->game_state.players[idx].new_piece = !server_state->game_state.players[idx].new_piece;
             if(server_state->game_state.players[other].ready && server_state->game_state.players[idx].ready){
                 server_state->cond = GAME_STARTED;
                 server_state->game_state.game_started = true;
