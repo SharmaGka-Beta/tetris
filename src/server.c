@@ -267,7 +267,6 @@ void* server_side_loop(void* args){
             
             for(int i = 0; i < client_count; i++){
                 
-                int result = -1;
                 int client_fd = (server_state->clients)[i].client_fd;
                 clients[i] = server_state->clients[i];
                 snapshots[i] = snapshot;
@@ -276,7 +275,7 @@ void* server_side_loop(void* args){
             pthread_mutex_unlock(&server_state->clients_mutex);
 
             for(int i = 0; i < client_count; i++){
-                result = send_all(clients[i], &snapshots[i], sizeof(snapshot[i]));
+                int result = send_all(clients[i].client_fd, &snapshots[i], sizeof(snapshots[i]));
                 
                 if(result == -1){
                     //error
@@ -374,6 +373,20 @@ void* server_side_loop(void* args){
     return NULL;
 }
 
+ClientRole get_role(ServerState* server_state, int client_fd){
+
+    ClientRole role = SPECTATOR;
+    pthread_mutex_lock(&server_state->clients_mutex);
+
+    for(int i = 0; i < server_state->client_count; i++){
+        if(server_state->clients[i].client_fd == client_fd){
+            role = server_state->clients[i].role;
+        }
+    }
+    pthread_mutex_unlock(&server_state->clients_mutex);
+    return role;
+}
+
 void* handle_client(void* args){
     
     ClientHandler* handler = (ClientHandler*)args;
@@ -383,14 +396,23 @@ void* handle_client(void* args){
 
     free(handler);
 
-    while(server_state -> running){
+    while(true){
         ActionData action;
+
+        pthread_mutex_lock(&server_state->clients_mutex);
+        int running = server_state->running;
+        pthread_mutex_unlock(&server_state->clients_mutex);
+
+        if(!running){
+            break;
+        }
 
         int result = receive_all(client_fd, &action, sizeof(action));
         if(result <= 0){
             break;
         }
 
+        role = get_role(server_state, client_fd);
         if(role == SPECTATOR){
             continue;
         }
@@ -399,6 +421,7 @@ void* handle_client(void* args){
             //error
         }
     }
+    role = get_role(server_state, client_fd);
     player_quit(server_state, role, client_fd);
     return NULL;
 }
@@ -520,4 +543,5 @@ void player_quit(ServerState* server_state, ClientRole role, int client_fd){
         }
         pthread_mutex_unlock(&server_state->clients_mutex);
     }
+    close(client_fd);
 }
