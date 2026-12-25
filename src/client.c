@@ -48,7 +48,7 @@ void* get_server_data(void* args){
         GameSnapshot snapshot = {0};
         int result = receive_all(client_fd, &snapshot, sizeof(snapshot));
         if(result <= 0){
-            //error
+            break;
         }
 
         pthread_mutex_lock(&(client_state -> client_state_mutex));

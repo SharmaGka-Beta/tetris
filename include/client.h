@@ -16,6 +16,7 @@ typedef struct{
 
     GameState game_state;
     ClientRole role;
+    int idx;
     ServerCondition cond;
 
 } GameSnapshot;

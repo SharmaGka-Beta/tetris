@@ -44,6 +44,7 @@ void initialize_server_state(ServerState*);
 void* handle_client(void* args);
 void handle_player_action(ServerState* server_state, ActionData* data);
 int get_local_ip(char* ip_buffer);
+void player_quit(ServerState* server_state, ClientRole role, int client_fd);
 
 
 #endif

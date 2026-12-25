@@ -199,7 +199,7 @@ void* accept_client(void* args){
     return NULL;
 }
 
-GameSnapshot create_player_snapshot(ServerState* server_state, ClientRole role){
+GameSnapshot create_player_snapshot(ServerState* server_state, ClientRole role, int idx){
 
     GameSnapshot snapshot = {0};
 
@@ -216,6 +216,7 @@ GameSnapshot create_player_snapshot(ServerState* server_state, ClientRole role){
     snapshot.game_state.players[1] = (server_state -> game_state).players[other_index];
     snapshot.role = role;
     snapshot.cond = server_state->cond;
+    snapshot.idx = idx;
 
     return snapshot;
 }
@@ -304,6 +305,7 @@ void* server_side_loop(void* args){
                 }
                 snapshot.game_state.players[0].ready = server_state->game_state.players[self_idx].ready;
                 snapshot.game_state.players[1].ready = server_state->game_state.players[other_index].ready;   
+                snapshot.idx = i;
                 pthread_mutex_unlock(&server_state->clients_mutex);
 
                 result = send_all(client_fd, &snapshot, sizeof(snapshot));
@@ -343,7 +345,7 @@ void* server_side_loop(void* args){
 
             int result = -1;
 
-            GameSnapshot snapshot = create_player_snapshot(server_state, role);
+            GameSnapshot snapshot = create_player_snapshot(server_state, role, i);
             result = send_all(client_fd, &snapshot, sizeof(snapshot));
             
             if(result == -1){
@@ -362,6 +364,7 @@ void* handle_client(void* args){
     ClientHandler* handler = (ClientHandler*)args;
     ServerState* server_state = handler -> server_state;
     int client_fd = handler -> client_fd;
+    int role = handler -> role;
 
     free(handler);
 
@@ -370,13 +373,18 @@ void* handle_client(void* args){
 
         int result = receive_all(client_fd, &action, sizeof(action));
         if(result <= 0){
-            //error
             break;
         }
+
+        if(role == SPECTATOR){
+            continue;
+        }
+        action.client_idx = role;
         if(!push(server_state, &action)){
             //error
         }
     }
+    player_quit(server_state, role, client_fd);
     return NULL;
 }
 
@@ -415,15 +423,12 @@ void handle_player_action(ServerState* server_state, ActionData* data){
             }
             pthread_mutex_unlock(&server_state->clients_mutex);
             break;
-
-        case QUIT:
-            //call quit
-            return;
         
         case READY:
 
             pthread_mutex_lock(&server_state->clients_mutex);
             if(server_state->cond == GAME_STARTED || server_state->cond == HOST_WAITING){
+                pthread_mutex_unlock(&server_state->clients_mutex);
                 return;
             }
             server_state->game_state.players[idx].ready = !server_state->game_state.players[idx].ready;
@@ -437,5 +442,50 @@ void handle_player_action(ServerState* server_state, ActionData* data){
 
         default:
             break;
+    }
+}
+
+bool remove_from_clients(Client clients[MAX_USERS], int client_fd, int sz){
+
+    int idx = -1;
+    for(int i = 0; i < sz; i++){
+        if(clients[i].client_fd == client_fd){
+            idx = i;
+            break;
+        }
+    }
+
+    if(idx == -1){
+        return false;
+    }
+
+    for(int i = idx; i < sz-1; i++){
+        clients[i] = clients[i+1];
+    }
+    clients[sz-1] = (Client){0};
+    return true;
+}
+
+
+void player_quit(ServerState* server_state, ClientRole role, int client_fd){
+
+    if(role == SPECTATOR){
+        pthread_mutex_lock(&server_state->clients_mutex);
+        if(remove_from_clients(server_state->clients, client_fd, server_state->client_count)){
+            server_state->client_count--;
+        }
+        pthread_mutex_unlock(&server_state->clients_mutex);
+    }
+
+    else if(role == PLAYER2){
+        pthread_mutex_lock(&server_state->clients_mutex);
+        if(remove_from_clients(server_state->clients, client_fd, server_state->client_count)){
+            server_state->client_count--;
+        }
+        if(server_state->client_count >= 2){
+            server_state->cond = NOT_READY;
+            server_state->game_state.game_started = false;
+
+        }
     }
 }
