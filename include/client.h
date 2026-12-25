@@ -24,6 +24,7 @@ typedef struct{
 typedef struct{
     
     GameSnapshot snapshot;
+    bool host_disconnected;
     pthread_mutex_t client_state_mutex;
 
 }ClientState;

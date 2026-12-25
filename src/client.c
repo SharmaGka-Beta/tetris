@@ -55,6 +55,7 @@ void* get_server_data(void* args){
         client_state -> snapshot = snapshot;
         pthread_mutex_unlock(&(client_state -> client_state_mutex));
     }
+    client_state -> host_disconnected = true;
     return NULL;
 }
 

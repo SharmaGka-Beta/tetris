@@ -543,5 +543,18 @@ void player_quit(ServerState* server_state, ClientRole role, int client_fd){
         }
         pthread_mutex_unlock(&server_state->clients_mutex);
     }
+    else if(role == HOST){
+        pthread_mutex_lock(&server_state->clients_mutex);
+        server_state->running = false;
+        shutdown(server_state->server_fd, SHUT_RDWR);
+
+        for(int i = 0; i < server_state->client_count; i++){
+            if(server_state->clients[i].client_fd != client_fd){
+                shutdown(server_state->clients[i].client_fd, SHUT_RDWR);
+            }
+        }
+        
+        pthread_mutex_unlock(&server_state->clients_mutex);
+    }
     close(client_fd);
 }

@@ -64,6 +64,7 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
 
         pthread_mutex_lock(&client_state->client_state_mutex);
         GameSnapshot snapshot = client_state -> snapshot;
+        bool host_disconnected = client_state -> host_disconnected;
         pthread_mutex_unlock(&client_state->client_state_mutex);
 
         ClientRole assigned_role = snapshot.role;
@@ -74,7 +75,7 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
         }
 
         if(layout_role != assigned_role){
-            
+
             if(windows->board_self) delwin(windows->board_self);
             if(windows->board_other) delwin(windows->board_other);
             if(windows->side_window_self) delwin(windows->side_window_self);
@@ -91,15 +92,19 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
             layout_role = assigned_role;
         }
 
+        if(host_disconnected){
+            wattron(stdscr, A_BOLD);
+            mvwprintw_centered(stdscr, getmaxy(stdscr)-2, "The host has disconnected. Press q to exit.");
+            wattroff(stdscr, A_BOLD);
+            refresh();
+            continue;
+        }
+
         if(snapshot.cond == HOST_WAITING){
             hosting_window(windows->board_self, windows->side_window_self, windows->side_window_other, &snapshot);
             continue;
         }
         
-        make_windows(windows, assigned_role, dim);
-        wattron(stdscr, A_BOLD);
-        print_role(assigned_role);
-        wattroff(stdscr, A_BOLD);
         render_game(windows->board_self, windows->board_other, windows->side_window_self, windows->side_window_other, &snapshot);
 
         if(assigned_role == SPECTATOR){
@@ -335,15 +340,16 @@ int main(){
 
     game_loop(&client_state, client_owned_client_fd, &windows, &dim);
 
+    shutdown(client_owned_client_fd, SHUT_RDWR);
+    pthread_join(client_thread, NULL);
+    close(client_owned_client_fd);
+
     if(menu_choice == MENU_HOST){
         pthread_join(client_listener_thread, NULL);
         pthread_join(server_thread, NULL);
         close(server_state.server_fd);
     }
     
-    shutdown(client_owned_client_fd, SHUT_RDWR);
-    pthread_join(client_thread, NULL);
-    close(client_owned_client_fd);
 
     endwin();
     return 0;
