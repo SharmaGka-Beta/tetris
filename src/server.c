@@ -217,6 +217,8 @@ GameSnapshot create_player_snapshot(ServerState* server_state, ClientRole role, 
     snapshot.role = role;
     snapshot.cond = server_state->cond;
     snapshot.idx = idx;
+    snapshot.result = server_state->result;
+
 
     return snapshot;
 }
@@ -285,6 +287,22 @@ void* server_side_loop(void* args){
             usleep(10000); //10ms
             continue;
         }
+
+        if(server_state->game_state.players[0].game_over && server_state->game_state.players[1].game_over){
+            if(server_state->game_state.players[0].score > server_state->game_state.players[1].score){
+                server_state->result = HOST_WON;
+            }
+            else if(server_state->game_state.players[0].score < server_state->game_state.players[1].score){
+                server_state->result = PLAYER2_WON;
+            }
+            else{
+                server_state->result = DRAW;
+            }
+            reset_game(server_state);
+            server_state->cond = NOT_READY;
+            
+        }
+
         bool started = server_state -> game_state.game_started;
         if(!started){
 
@@ -294,6 +312,7 @@ void* server_side_loop(void* args){
             int client_count = server_state -> client_count;
             snapshot.game_state.players[0].level = 1;
             snapshot.game_state.players[1].level = 1;
+            snapshot.result = server_state->result;
 
             for(int i = 0; i < client_count; i++){
 
@@ -466,7 +485,6 @@ void handle_player_action(ServerState* server_state, ActionData* data){
                 return;
             }
             server_state->game_state.players[idx].ready = !server_state->game_state.players[idx].ready;
-            server_state->game_state.players[idx].new_piece = !server_state->game_state.players[idx].new_piece;
             if(server_state->game_state.players[other].ready && server_state->game_state.players[idx].ready){
                 server_state->cond = GAME_STARTED;
                 server_state->game_state.game_started = true;
@@ -528,6 +546,7 @@ void player_quit(ServerState* server_state, ClientRole role, int client_fd){
         if(remove_from_clients(server_state->clients, client_fd, server_state->client_count)){
             server_state->client_count--;
         }
+        server_state -> result = NO_RESULT;
         if(server_state->client_count < 2){
             server_state->cond = HOST_WAITING;
             server_state->game_state.game_started = false;
@@ -553,7 +572,7 @@ void player_quit(ServerState* server_state, ClientRole role, int client_fd){
                 shutdown(server_state->clients[i].client_fd, SHUT_RDWR);
             }
         }
-        
+
         pthread_mutex_unlock(&server_state->clients_mutex);
     }
     close(client_fd);

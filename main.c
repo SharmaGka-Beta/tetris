@@ -107,6 +107,21 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
         
         render_game(windows->board_self, windows->board_other, windows->side_window_self, windows->side_window_other, &snapshot);
 
+        if(snapshot.cond == NOT_READY && snapshot.result != NO_RESULT){
+            const char* result = "It's a draw!";
+            if(snapshot.result == HOST_WON){
+                result = "The host wins!";
+            }
+            else if(snapshot.result == PLAYER2_WON){
+                result = "The challenger wins!";
+            }
+            wattron(stdscr, A_BOLD);
+            mvwprintw_centered(stdscr, 2, result);
+            wattroff(stdscr, A_BOLD);
+
+        }
+        refresh();
+
         if(assigned_role == SPECTATOR){
             continue;
         }

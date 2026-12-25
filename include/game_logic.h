@@ -13,6 +13,15 @@ typedef struct{
 
 } GameState;
 
+typedef enum{
+
+    NO_RESULT,
+    HOST_WON,
+    PLAYER2_WON,
+    DRAW
+
+}Result;
+
 void convert_piece(Board*);
 bool can_fall(Board*);
 bool can_right(Board*);

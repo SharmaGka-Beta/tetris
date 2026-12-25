@@ -9,6 +9,9 @@ void initialize_player(GameState* game, int idx, unsigned int seed){
     p1.falling_time = INITIAL_FALLING_TIME;
     game -> players[idx] = p1;
 
+    game->players[idx].new_piece = true;
+
+
     Board b1 = {0};
     b1.rng = seed;
     game -> boards[idx] = b1;
