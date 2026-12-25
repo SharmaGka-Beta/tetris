@@ -358,7 +358,7 @@ void* server_side_loop(void* args){
 
             if((server_state -> game_state).game_started && !player -> game_over && current_time - player -> last_fall >= player -> falling_time){
                 process_board(player, board);
-                player -> last_fall = current_time;
+                player -> last_fall = player->new_piece ? 0 : current_time;
             }
 
         }
