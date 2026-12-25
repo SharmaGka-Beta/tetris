@@ -17,10 +17,45 @@
 #include "include/client.h"
 #include "include/connection.h"
 
+void make_windows(Windows* windows, ClientRole assigned_role, Dimensions* dim){
 
-void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* windows){
+    if(assigned_role == HOST || assigned_role == PLAYER2){
+        windows->board_self = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, dim->board_cols_start);
+        windows->board_other = NULL;
+        windows->side_window_self = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, dim->board_cols_start - dim->board_cols_count);
+        windows->side_window_other = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, dim->board_cols_start + dim->board_cols_count);
+    }
+    else{
+        int midway = getmaxx(stdscr)/2;
+        windows->board_self = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, midway - dim->board_cols_count);
+        windows->board_other = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, midway);
+        windows->side_window_self = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, midway - 2*dim->board_cols_count);
+        windows->side_window_other = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, midway + dim->board_cols_count);
+    }
+}
+
+void print_role(ClientRole assigned_role){
+
+    if(assigned_role == HOST){
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-3, "You are the Host");
+        char ip_addr[INET_ADDRSTRLEN];
+        get_local_ip(ip_addr);
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-2, "You are on %s", ip_addr);
+    }
+    else if(assigned_role == PLAYER2){
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-3, "You are Player 2");
+    }
+    else if(assigned_role == SPECTATOR){
+        mvwprintw_centered(stdscr, getmaxy(stdscr)-3, "You are a Spectator");
+    }
+}
+
+
+void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* windows, Dimensions* dim){
 
     timeout(50);
+
+    ClientRole layout_role = -1;
 
     while(1){
 
@@ -38,11 +73,33 @@ void game_loop(ClientState* client_state, int client_owned_client_fd, Windows* w
             break;
         }
 
+        if(layout_role != assigned_role){
+            
+            if(windows->board_self) delwin(windows->board_self);
+            if(windows->board_other) delwin(windows->board_other);
+            if(windows->side_window_self) delwin(windows->side_window_self);
+            if(windows->side_window_other) delwin(windows->side_window_other);
+            *windows = (Windows){0};
+
+            clear();
+            wattron(stdscr, A_BOLD);
+            print_role(assigned_role);
+            wattroff(stdscr, A_BOLD);
+            refresh();
+
+            make_windows(windows, assigned_role, dim);
+            layout_role = assigned_role;
+        }
+
         if(snapshot.cond == HOST_WAITING){
             hosting_window(windows->board_self, windows->side_window_self, windows->side_window_other, &snapshot);
             continue;
         }
         
+        make_windows(windows, assigned_role, dim);
+        wattron(stdscr, A_BOLD);
+        print_role(assigned_role);
+        wattroff(stdscr, A_BOLD);
         render_game(windows->board_self, windows->board_other, windows->side_window_self, windows->side_window_other, &snapshot);
 
         if(assigned_role == SPECTATOR){
@@ -118,38 +175,6 @@ void initialize(){
     use_default_colors();
 
     initialize_colors();
-}
-
-void make_windows(Windows* windows, ClientRole assigned_role, Dimensions* dim){
-
-    if(assigned_role == HOST || assigned_role == PLAYER2){
-        windows->board_self = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, dim->board_cols_start);
-        windows->board_other = NULL;
-        windows->side_window_self = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, dim->board_cols_start - dim->board_cols_count);
-        windows->side_window_other = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, dim->board_cols_start + dim->board_cols_count);
-    }
-    else{
-        int midway = getmaxx(stdscr)/2;
-        windows->board_self = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, midway - dim->board_cols_count);
-        windows->board_other = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, midway);
-        windows->side_window_self = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, midway - 2*dim->board_cols_count);
-        windows->side_window_other = newwin(dim->board_rows_count, dim->board_cols_count, dim->board_rows_start, midway + dim->board_cols_count);
-    }
-}
-
-void print_role(ClientRole assigned_role){
-    if(assigned_role == HOST){
-        mvwprintw_centered(stdscr, getmaxy(stdscr)-3, "You are the Host");
-        char ip_addr[INET_ADDRSTRLEN];
-        get_local_ip(ip_addr);
-        mvwprintw_centered(stdscr, getmaxy(stdscr)-2, "You are on %s", ip_addr);
-    }
-    else if(assigned_role == PLAYER2){
-        mvwprintw_centered(stdscr, getmaxy(stdscr)-3, "You are Player 2");
-    }
-    else if(assigned_role == SPECTATOR){
-        mvwprintw_centered(stdscr, getmaxy(stdscr)-3, "You are a Spectator");
-    }
 }
 
 int main(){
@@ -304,17 +329,11 @@ int main(){
     }
 
 
-    wattron(stdscr, A_BOLD);
-    print_role(assigned_role);
-    wattroff(stdscr, A_BOLD);
-
-
     delwin(menu_window);
 
     Windows windows = {0};
-    make_windows(windows, assigned_role, &dim);
 
-    game_loop(&client_state, client_owned_client_fd, &windows);
+    game_loop(&client_state, client_owned_client_fd, &windows, &dim);
 
     if(menu_choice == MENU_HOST){
         pthread_join(client_listener_thread, NULL);
