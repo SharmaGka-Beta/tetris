@@ -1,24 +1,24 @@
+#include <stdlib.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
-#include <string.h>
 #include <unistd.h>
-#include <sys/types.h>
-#include <errno.h>
-#include <time.h>
-#include <stdlib.h>
 #include <ifaddrs.h>
 #include <netinet/in.h>
 #include <net/if.h>
+#include <string.h>
+#include <sys/types.h>
+#include <errno.h>
+#include <time.h>
 
+#include "../include/server.h"
 #include "../include/client.h"
 #include "../include/connection.h"
-#include "../include/board.h"
-#include "../include/piece.h"
 #include "../include/game_logic.h"
+#include "../include/board.h"
 #include "../include/player.h"
-#include "../include/constants.h"
-#include "../include/server.h"
+#include "../include/piece.h"
 #include "../include/action_queue.h"
+#include "../include/constants.h"
 
 
 int get_local_ip(char* ip_buffer){

@@ -1,21 +1,19 @@
+#include <stdlib.h>
+#include <pthread.h>
+#include <arpa/inet.h>
+#include <unistd.h>
 #include <ncurses.h>
 #include <time.h>
-#include <stdlib.h>
-#include <string.h>
-#include <pthread.h>
-#include <unistd.h>
-#include <stdio.h>
-#include <arpa/inet.h>
 
-#include "include/board.h"
-#include "include/piece.h"
-#include "include/game_logic.h"
-#include "include/renderer.h"
-#include "include/player.h"
-#include "include/menu.h"
 #include "include/server.h"
 #include "include/client.h"
 #include "include/connection.h"
+#include "include/game_logic.h"
+#include "include/renderer.h"
+#include "include/board.h"
+#include "include/player.h"
+#include "include/piece.h"
+#include "include/menu.h"
 
 void make_windows(Windows* windows, ClientRole assigned_role, Dimensions* dim){
 

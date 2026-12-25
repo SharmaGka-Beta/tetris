@@ -1,6 +1,7 @@
 #include <ncurses.h>
-#include "../include/constants.h"
+
 #include "../include/board.h"
+#include "../include/constants.h"
 
 void draw_cell(WINDOW* window, int logical_row, int logical_col, int cell_state, int color){
 

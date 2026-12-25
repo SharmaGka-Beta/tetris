@@ -1,11 +1,11 @@
 #ifndef SERVER_H
 #define SERVER_H
 
-#include "constants.h"
+#include "client.h"
 #include "game_logic.h"
 #include "action_queue.h"
 #include "shared_types.h"
-#include "client.h"
+#include "constants.h"
 
 
 typedef struct ServerState{

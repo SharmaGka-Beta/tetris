@@ -3,9 +3,8 @@
 
 #include <ncurses.h>
 
-#include "board.h"
-#include "player.h"
 #include "client.h"
+#include "board.h"
 
 void redraw_window(WINDOW*, const Board* );
 

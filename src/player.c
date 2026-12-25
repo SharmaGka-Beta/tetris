@@ -1,6 +1,6 @@
 #include "../include/game_logic.h"
-#include "../include/player.h"
 #include "../include/board.h"
+#include "../include/player.h"
 
 void initialize_player(GameState* game, int idx, unsigned int seed){
 

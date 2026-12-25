@@ -1,10 +1,9 @@
 #include <ncurses.h>
 
+#include "../include/server.h"
 #include "../include/board.h"
 #include "../include/player.h"
 #include "../include/menu.h"
-#include "../include/server.h"
-#include <string.h>
 
 void redraw_window(WINDOW* window, const Board* board){
     werase(window);

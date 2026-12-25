@@ -1,11 +1,7 @@
-#include <ncurses.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <unistd.h>
 
-#include "../include/board.h"
-#include "../include/renderer.h"
-#include "../include/player.h"
 #include "../include/client.h"
 #include "../include/connection.h"
 

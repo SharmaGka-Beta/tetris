@@ -1,9 +1,9 @@
 #ifndef CLIENT_H
 #define CLIENT_H
 
+#include "game_logic.h"
 #include "action_queue.h"
 #include "shared_types.h"
-#include "game_logic.h"
 
 
 typedef enum{

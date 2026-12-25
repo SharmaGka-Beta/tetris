@@ -1,8 +1,8 @@
 #ifndef PIECE_H
 #define PIECE_H
 
-#include "constants.h"
 #include "board.h"
+#include "constants.h"
 
 typedef enum{
     PIECE_T,

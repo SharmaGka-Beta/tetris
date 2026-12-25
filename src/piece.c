@@ -1,9 +1,10 @@
-#include "../include/constants.h"
-#include "../include/piece.h"
-#include "../include/board.h"
-#include "../include/game_logic.h"
 #include <stdlib.h>
 #include <string.h>
+
+#include "../include/game_logic.h"
+#include "../include/board.h"
+#include "../include/piece.h"
+#include "../include/constants.h"
 
 static const int T_SHAPE[PIECE_SIZE][PIECE_SIZE] = {{0, 1, 0, 0},
                                                     {1, 1, 1, 0},

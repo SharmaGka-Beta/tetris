@@ -1,10 +1,10 @@
-#include "../include/board.h"
-#include "../include/piece.h"
-#include "../include/renderer.h"
-#include "../include/game_logic.h"
-#include "../include/player.h"
-
 #include <string.h>
+
+#include "../include/game_logic.h"
+#include "../include/board.h"
+#include "../include/player.h"
+#include "../include/piece.h"
+
 
 //0 - empty
 //1 - falling
